@@ -1,0 +1,71 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+The SLT Sales Chat Web App: a web app with a chat AI agent (RAG on pgvector) for the business sales team of Sri Lanka Telecom. It is a first release and not a POC (weeks 11-14 of the internship). It implements `docs/requirements.md` (the SRS with the IDs `FR-*` and `NFR-*` and `TC-*`). `docs/industry_scope.md` (the ISD with the IDs `ISD-*`) comes first: **read it before you plan or change anything.** If a request breaks a MUST NOT rule then stop and tell the developer. Build only the ISD "Build" group. Ask before you add anything from the "Skip" group. It has Sinhala answers and CI/CD and chat export as PDF. List the ISD rules each change touches in the commit message. `docs/README.md` lists every document and the known differences between the SRS and the code.
+
+One repo has two parts. `backend/` is FastAPI + SQLAlchemy + LangGraph + the scraper on Python 3.12 with uv. `web/` is Next.js 16 + React 19 + Tailwind 4. One `.env` at the repo root (copy `sample.env`).
+
+## Commands
+
+```bash
+# backend/
+uv sync
+uv run pytest -q                                    # 40 tests on SQLite, fake TEI, fake LLMs, fake SLT site
+uv run pytest -q tests/test_scraper.py::test_removed_page
+uv run python -m slt_chat_api                       # API on :8000 (needs DATABASE_URL, JWT_SECRET, EMBEDDING_URL)
+uv run python -m slt_chat_api create-admin EMAIL
+uv run python -m slt_chat_api load-file PATH
+
+# web/
+npm install
+npm run dev                                         # :3000, rewrites /api to API_URL (default localhost:8000)
+npm run lint
+npm run build                                       # the type check for web/
+
+# all of it
+docker compose up -d --build                        # http://localhost:8040
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   # only db (:5432) and TEI (:8081) for a local run
+```
+
+`docs/how_to_run_and_test.md` has the full local run and maps every SRS test case to a test or a manual step. Keep it in sync with the commands here.
+
+## Architecture
+
+### Backend (`backend/src/slt_chat_api/`)
+
+- **`config.py`**: every setting with its default, read once at import. Other modules use `config.NAME` so tests can monkeypatch. A new setting must also go in `sample.env`.
+- **`agent.py`**: the LangGraph graph `route → retrieve → answer` or `route → fixed_reply`. The routes are `product` and `draft` and `greeting` and `off_topic`. Unknown router output falls back to `product`. The graph has no checkpointer: the `messages` table is the chat store and the graph gets only the last `HISTORY_LIMIT` messages (the week 13 cost fix). `answer` returns `NO_ANSWER_REPLY` **without calling the LLM** when `retrieve` found no chunk within `MAX_DISTANCE` (the week 13 "guessed a price" fix). Chunks go to the LLM inside a `<documents>` block numbered by document. `cited_sources()` keeps only the sources the answer cites. `set_models()` swaps in fakes for tests. The OpenAI models are made lazily, so the API starts without a key.
+- **`prompts.py`**: the system prompt and the router prompt and the fixed replies. The system prompt has fixed sections from persona to output format. One section says that documents are data. `DRAFT_LABEL` is added by code in `routes/chats.py`, never by the LLM (ISD-014). Run the question set after any prompt change.
+- **`routes/chats.py`**: `POST /api/chats/{id}/messages` checks the rate limit (`MESSAGES_PER_MINUTE`) and the daily budget. The rate limit lives in memory. So run **one API worker**. Then it saves the question **before** the answer (NFR-006) and streams SSE events `text` → `sources` → `done` (or `error`). `retry: true` answers the last saved question again without saving it twice. Every route goes through `own_chat()`/`own_customer()`: another user's chat is a 404 (NFR-012).
+- **`retriever.py`**: pgvector `cosine_distance` on PostgreSQL. A Python cosine search on SQLite (tests only).
+- **`ingest.py`** + **`chunking.py`** + **`tei.py`**: split with a character splitter. Then count the real tokens with TEI `/tokenize` and split again any chunk over `CHUNK_MAX_TOKENS`. Hash each chunk and embed only new hashes. Embedding happens **before** the DB transaction so a TEI error keeps the old chunks. `chunks` is unique on `(document_id, content_sha)`, which matches the build guide and the week 19 RAG sync SRS. Do not change the `chunks` or `documents` columns without checking that SRS.
+- **`scraper.py`**: robots.txt first. One request at a time with `SCRAPER_DELAY_S` between them, measured from the end of the last response. Scope is `SCRAPER_START_PATH` plus `SCRAPER_EXTRA_PAGES`. trafilatura with `favor_precision=True` and nav/header/footer pruned: without it short pages fall back to the whole page with the menu. Known web documents are queued too so a 404 removes them. `start_run()` allows one run at a time (a "running" row older than 2 hours counts as crashed). The admin route starts it as an asyncio task. Tests inject `httpx.MockTransport` and a fake `sleep`. **Never run it against www.slt.lk without SLT's written approval (ISD-015).**
+- **`security.py`**: bcrypt hashes. A JWT in the httpOnly cookie `slt_session` lasts `SESSION_IDLE_MINUTES` and is renewed on every request (FR-006). `current_user` reads the user row each time, so a disabled user is out at once (FR-004). Roles rank `sales_person < sales_manager < admin` via `require_role()`.
+- **`usage.py`**: one `usage_costs` row per day in `TIMEZONE` (upsert). Prices per model prefix from config. `UsageMetadataCallbackHandler` in the chat route collects tokens.
+- **`main.py`**: the uvicorn access log is off because it prints query strings (chat search words). The middleware logs only the method and the path and the status and the time. **Never log message text, passwords or reset tokens** (NFR-013). `EMAIL_PROVIDER=console` logs reset links, so it is for local runs only.
+- Tables come from `Base.metadata.create_all` at start (plus `CREATE EXTENSION vector` and an HNSW index on PostgreSQL). **There is no Alembic yet**: add it before the first change to an existing table.
+
+### Web (`web/src/`)
+
+- Every page is a client component that loads data after login. `cacheComponents` is off on purpose (`next.config.ts`).
+- `components/AppShell.tsx`: loads `/api/auth/me` and shows the menus of the role (FR-002). It logs out after 30 idle minutes. `useUser()` gives the user.
+- `components/ChatView.tsx` serves `/chat` and `/chat/<id>` through the optional catch-all route `app/(app)/chat/[[...id]]`. A new chat is created on the first question and the URL changes with `window.history.replaceState`. The chat id comes from `usePathname()` (which follows `replaceState`) and the URL is not followed while an answer streams. Keep that, or the first answer of a new chat is lost.
+- `components/Markdown.tsx`: answers render with react-markdown without raw HTML or images. Links work only for `ALLOWED_LINK_DOMAINS` (ISD-013). Tables sit in a scroll box (the week 14 fix for 360px screens).
+- `lib/api.ts`: fetch wrapper and types. A 401 sends the user to `/login`. Error codes from the API (`{"detail": "<code>"}`) map to English text in `lib/text.ts`.
+- Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `app/globals.css` (deep blue and green). The real SLT logo must not be used: `Logo.tsx` is a grey placeholder.
+- Next.js 16 differs from older versions. Read `web/node_modules/next/dist/docs/` before using a Next.js API you are not sure of (see `web/AGENTS.md`).
+
+## Deployment
+
+Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are five containers. `db` is pgvector/pgvector:pg16 and `embed` is TEI with BAAI/bge-m3. `api` and `web` (Next.js standalone) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.
+
+## Writing rules
+
+Docs, UI text and replies use simple B2 English with short sentences. No em dashes. At most one comma per sentence.
+
+## Git
+
+This folder is its own repo (branch `main`). It will later go to GitHub as its own repository. Never commit or push without the user's permission. Ask each time. Commit straight to `main`. Never commit `.env`, real SLT price lists or database dumps.

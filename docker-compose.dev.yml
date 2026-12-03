@@ -1,0 +1,10 @@
+# Local development only. It opens the database and TEI ports on 127.0.0.1
+# so the API can run on your machine with uv. Never use it on the server.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+  embed:
+    ports:
+      - "127.0.0.1:8081:80"

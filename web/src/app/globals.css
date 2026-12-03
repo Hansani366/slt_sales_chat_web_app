@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* SLT style colours on a clean white layout: a deep blue main colour and a green accent.
+   The real SLT logo is not used. A grey "Logo" box stands in for it. */
+:root {
+  --brand: #0b3a82;
+  --brand-dark: #082a5e;
+  --brand-soft: #e8eef9;
+  --accent: #15a24a;
+  --accent-soft: #e6f6ec;
+  --warn: #b45309;
+  --warn-soft: #fff7e6;
+  --danger: #b91c1c;
+  --ink: #1a2433;
+  --muted: #5b6676;
+  --line: #e3e8ef;
+  --page: #f6f8fb;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-page: var(--page);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every screen works from 360px wide with no side scrolling (NFR-001). */
+body {
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Answer text from the agent */
+.answer {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.answer p {
+  margin: 0.4rem 0;
+}
+.answer ul,
+.answer ol {
+  margin: 0.4rem 0 0.4rem 1.2rem;
+}
+.answer ul {
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer strong {
+  color: var(--brand-dark);
+}
+.answer h1,
+.answer h2,
+.answer h3 {
+  font-weight: 600;
+  margin: 0.6rem 0 0.3rem;
+}
+/* A comparison table scrolls inside its own box on a phone (week 14 fix). */
+.answer .table-box {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.answer table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  min-width: 100%;
+}
+.answer th,
+.answer td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.answer th {
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+
+/* Typing indicator */
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--muted);
+  animation: blink 1.2s infinite ease-in-out;
+}
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}

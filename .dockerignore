@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+web/.next
+backups
+price_lists
+docs
+samples
+*.db
+*.sql
+*.dump
+**/.DS_Store
