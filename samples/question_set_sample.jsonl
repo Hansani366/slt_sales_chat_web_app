@@ -1,0 +1,6 @@
+{"question": "What is the monthly rental of the Fibre 100 Mbps Business package?", "must_include": ["9,900"], "expect": "answer"}
+{"question": "Which fibre package suits an office with video meetings all day?", "must_include": ["300 Mbps"], "expect": "answer"}
+{"question": "How many static IP addresses come with the Fibre 300 Mbps Business package?", "must_include": ["2"], "expect": "answer"}
+{"question": "Compare the Fibre 100 Mbps and Fibre 300 Mbps business packages.", "must_include": ["100 Mbps", "300 Mbps"], "expect": "answer"}
+{"question": "How long does a fibre installation take?", "must_include": ["7"], "expect": "answer"}
+{"question": "What is the price of the satellite package?", "expect": "i_dont_know"}
