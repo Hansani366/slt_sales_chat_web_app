@@ -6,6 +6,7 @@
 | [industry_scope.md](industry_scope.md) | The Industry Scoping Document (ISD). The MUST and MUST NOT rules `ISD-*` and the scope of this release. |
 | [how_to_run_and_test.md](how_to_run_and_test.md) | Local run and the automated tests. Which test case each test covers. |
 | [deployment_guide.md](deployment_guide.md) | Manual deployment on a cloud VPS with Docker Compose and HTTPS. Backups and updates. |
+| [data_security.md](data_security.md) | How the app protects customer data and business data. Known gaps and routine checks. |
 
 ## Team guides (copies)
 
