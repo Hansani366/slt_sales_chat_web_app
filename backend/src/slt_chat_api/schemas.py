@@ -1,13 +1,13 @@
 """Response shapes shared by the routes."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict
 
 
 def as_aware(value: datetime) -> datetime:
     """SQLite drops the time zone. All stored times are UTC."""
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 class UserOut(BaseModel):

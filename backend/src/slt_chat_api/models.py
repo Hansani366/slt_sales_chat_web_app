@@ -6,7 +6,7 @@ the RAG Knowledge Base Sync SRS. The content hash is unique for each document
 and not for the whole table. So two documents can share the same paragraph.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -33,7 +33,7 @@ ROLES = ("sales_person", "sales_manager", "admin")
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(Base):
