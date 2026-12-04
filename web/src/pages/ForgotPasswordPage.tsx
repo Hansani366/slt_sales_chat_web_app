@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router";
 import { useState } from "react";
 
 import AuthCard from "@/components/AuthCard";
@@ -46,7 +44,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
       )}
-      <Link href="/login" className="mt-4 block text-center text-sm text-brand hover:underline">
+      <Link to="/login" className="mt-4 block text-center text-sm text-brand hover:underline">
         Back to log in
       </Link>
     </AuthCard>

@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router";
 import { useEffect, useState } from "react";
 
 import { btn, Card, ErrorNote, input, Page, PageTitle } from "@/components/ui";
@@ -47,7 +45,7 @@ export default function HistoryPage() {
   return (
     <Page>
       <PageTitle title="Chat history" subtitle="Only you can see your chats.">
-        <Link href="/chat" className={btn.primary}>
+        <Link to="/chat" className={btn.primary}>
           New chat
         </Link>
       </PageTitle>
@@ -102,7 +100,7 @@ export default function HistoryPage() {
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/chat/${chat.id}`} className="min-w-0 flex-1">
+                  <Link to={`/chat/${chat.id}`} className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold text-ink hover:text-brand">{chat.title}</div>
                     <div className="mt-0.5 text-xs text-muted">
                       {dateTime(chat.updated_at)}

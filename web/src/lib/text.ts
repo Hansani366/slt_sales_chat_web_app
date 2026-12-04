@@ -46,7 +46,7 @@ export const QUICK_QUESTIONS = [
 ];
 
 // Links in answers only go to these domains (ISD-013). Images are never shown.
-export const ALLOWED_LINK_DOMAINS = (process.env.NEXT_PUBLIC_ALLOWED_LINK_DOMAINS ?? "slt.lk")
+export const ALLOWED_LINK_DOMAINS = (import.meta.env.VITE_ALLOWED_LINK_DOMAINS ?? "slt.lk")
   .split(",")
   .map((d) => d.trim().toLowerCase())
   .filter(Boolean);

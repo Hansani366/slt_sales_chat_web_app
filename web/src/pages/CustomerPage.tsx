@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { Link, useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
 
 import { btn, Card, ErrorNote, input, Page, PageTitle } from "@/components/ui";
@@ -9,8 +6,8 @@ import { api, ApiError, json, type ChatSummary, type CustomerDetail } from "@/li
 import { dateTime } from "@/lib/format";
 
 export default function CustomerPage() {
-  const { id } = useParams<{ id: string }>();
-  const router = useRouter();
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
   const [customer, setCustomer] = useState<CustomerDetail | null>(null);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
@@ -43,7 +40,7 @@ export default function CustomerPage() {
     if (!window.confirm("Delete this customer? The linked chats stay in your history.")) return;
     try {
       await api(`/api/customers/${id}`, { method: "DELETE" });
-      router.push("/customers");
+      navigate("/customers");
     } catch (err) {
       setError((err as ApiError).message);
     }
@@ -52,7 +49,7 @@ export default function CustomerPage() {
   async function newChat() {
     try {
       const chat = await api<ChatSummary>("/api/chats", json("POST", { customer_id: Number(id) }));
-      router.push(`/chat/${chat.id}`);
+      navigate(`/chat/${chat.id}`);
     } catch (err) {
       setError((err as ApiError).message);
     }
@@ -68,7 +65,7 @@ export default function CustomerPage() {
 
   return (
     <Page>
-      <Link href="/customers" className="mb-3 inline-block text-sm text-brand hover:underline">
+      <Link to="/customers" className="mb-3 inline-block text-sm text-brand hover:underline">
         ← All customers
       </Link>
       <PageTitle title={customer.name}>
@@ -115,7 +112,7 @@ export default function CustomerPage() {
         <ul className="flex flex-col gap-2">
           {customer.chats.map((chat) => (
             <li key={chat.id}>
-              <Link href={`/chat/${chat.id}`} className="block rounded-2xl border border-line bg-white p-3.5 shadow-sm hover:border-brand">
+              <Link to={`/chat/${chat.id}`} className="block rounded-2xl border border-line bg-white p-3.5 shadow-sm hover:border-brand">
                 <div className="truncate text-sm font-semibold">{chat.title}</div>
                 <div className="text-xs text-muted">{dateTime(chat.updated_at)}</div>
               </Link>

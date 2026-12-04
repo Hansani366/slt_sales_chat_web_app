@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router";
 import { useEffect, useState } from "react";
 
 import { btn, Card, ErrorNote, input, Page, PageTitle } from "@/components/ui";
@@ -62,7 +60,7 @@ export default function CustomersPage() {
         <ul className="flex flex-col gap-2">
           {customers.map((c) => (
             <li key={c.id}>
-              <Link href={`/customers/${c.id}`} className="block rounded-2xl border border-line bg-white p-3.5 shadow-sm hover:border-brand">
+              <Link to={`/customers/${c.id}`} className="block rounded-2xl border border-line bg-white p-3.5 shadow-sm hover:border-brand">
                 <div className="text-sm font-semibold">{c.name}</div>
                 <div className="mt-0.5 text-xs text-muted">
                   {c.chat_count} {c.chat_count === 1 ? "chat" : "chats"} · updated {ddmmyyyy(c.updated_at)}

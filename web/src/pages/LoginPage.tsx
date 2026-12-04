@@ -1,8 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { useState } from "react";
 
 import AuthCard from "@/components/AuthCard";
 import { btn, ErrorNote, input } from "@/components/ui";
@@ -10,7 +7,8 @@ import { api, ApiError, json } from "@/lib/api";
 import { errorText } from "@/lib/text";
 
 function ReasonNote() {
-  const reason = useSearchParams().get("reason");
+  const [params] = useSearchParams();
+  const reason = params.get("reason");
   const text =
     reason === "idle"
       ? errorText("session_expired")
@@ -28,7 +26,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,7 +34,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await api("/api/auth/login", json("POST", { email, password }), false);
-      router.push("/chat");
+      navigate("/chat");
     } catch (err) {
       setError((err as ApiError).message);
       setBusy(false);
@@ -45,9 +43,7 @@ export default function LoginPage() {
 
   return (
     <AuthCard title="Log in">
-      <Suspense fallback={null}>
-        <ReasonNote />
-      </Suspense>
+      <ReasonNote />
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label className="text-sm font-medium">
           Email
@@ -68,7 +64,7 @@ export default function LoginPage() {
         <button type="submit" className={`${btn.primary} mt-1`} disabled={busy}>
           {busy ? "Logging in..." : "Log in"}
         </button>
-        <Link href="/forgot-password" className="text-center text-sm text-brand hover:underline">
+        <Link to="/forgot-password" className="text-center text-sm text-brand hover:underline">
           Forgot password?
         </Link>
       </form>

@@ -1,22 +1,16 @@
-# Next.js web app as a standalone server. Build context: the repo root.
+# React web app (Vite). Build context: the repo root.
+# Stage 1 builds the static files. Stage 2 serves them with Nginx.
 FROM node:24-alpine AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
 # Links in answers only go to these domains (ISD-013). It is fixed at build time.
-ARG NEXT_PUBLIC_ALLOWED_LINK_DOMAINS=slt.lk
-ENV NEXT_PUBLIC_ALLOWED_LINK_DOMAINS=$NEXT_PUBLIC_ALLOWED_LINK_DOMAINS
+ARG VITE_ALLOWED_LINK_DOMAINS=slt.lk
+ENV VITE_ALLOWED_LINK_DOMAINS=$VITE_ALLOWED_LINK_DOMAINS
 RUN npm run build
 
-FROM node:24-alpine
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN addgroup -g 10001 app && adduser -D -u 10001 -G app app
-COPY --from=build --chown=app:app /app/.next/standalone ./
-COPY --from=build --chown=app:app /app/.next/static ./.next/static
-COPY --from=build --chown=app:app /app/public ./public
-USER app
-EXPOSE 3000
-CMD ["node", "server.js"]
+FROM nginx:1.29-alpine
+COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80

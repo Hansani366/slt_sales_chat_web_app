@@ -58,14 +58,14 @@ services:
         max-size: "20m"
         max-file: "5"
 
-  # Next.js web app (standalone server).
+  # React web app (Vite). Nginx inside the container serves the built files.
   web:
     build:
       context: .
       dockerfile: web/Dockerfile
       args:
         # Links in answers only go to these domains (ISD-013).
-        NEXT_PUBLIC_ALLOWED_LINK_DOMAINS: ${ALLOWED_LINK_DOMAINS:-slt.lk}
+        VITE_ALLOWED_LINK_DOMAINS: ${ALLOWED_LINK_DOMAINS:-slt.lk}
     image: slt-chat-web:latest
     container_name: slt-chat-web
     depends_on:

@@ -45,13 +45,13 @@ uv sync
 uv run python -m slt_chat_api create-admin admin@example.lk
 uv run python -m slt_chat_api
 
-# Web app on port 3000. It sends /api to localhost:8000 (web/next.config.ts).
+# Web app on port 3000. It sends /api to localhost:8000 (web/vite.config.ts).
 cd web
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Use `localhost` and not `127.0.0.1`. The Next.js dev server blocks other host names.
+Open http://localhost:3000. The Vite dev server uses port 3000 because `APP_URL` in the password reset links points there.
 
 Load the sample price list from the command line or from the Knowledge base page:
 

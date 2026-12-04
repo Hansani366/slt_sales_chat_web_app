@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import { api, type Role, type User } from "@/lib/api";
@@ -34,7 +31,6 @@ export async function logout(reason = "") {
     await api("/api/auth/logout", { method: "POST" }, false);
   } finally {
     // A full page load clears every chat and user detail held in memory.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(`/login${reason ? `?reason=${reason}` : ""}`);
   }
 }
@@ -42,7 +38,7 @@ export async function logout(reason = "") {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const lastActive = useRef(0);
 
   useEffect(() => {
@@ -82,7 +78,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {items.map((item) => (
         <Link
           key={item.href}
-          href={item.href}
+          to={item.href}
           onClick={() => setMenuOpen(false)}
           aria-current={isActive(item.href) ? "page" : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
