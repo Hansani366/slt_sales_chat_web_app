@@ -69,7 +69,8 @@ def main() -> None:
     parser.add_argument("--pause", type=float, default=3.5, help="seconds between questions (stay under the rate limit)")
     args = parser.parse_args()
 
-    cases = [json.loads(line) for line in open(args.questions, encoding="utf-8") if line.strip()]
+    with open(args.questions, encoding="utf-8") as f:
+        cases = [json.loads(line) for line in f if line.strip()]
     client = httpx.Client(base_url=args.url.rstrip("/"), timeout=30)
     client.post("/api/auth/login", json={"email": args.email, "password": getpass.getpass("Password: ")}).raise_for_status()
 

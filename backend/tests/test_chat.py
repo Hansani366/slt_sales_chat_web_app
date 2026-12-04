@@ -42,7 +42,7 @@ def test_unknown_product_says_i_dont_know_without_llm(sales, admin, models):  # 
     text, events = read_stream(ask(sales, chat_id, "Satellite uplink quotation please"))
     assert text == prompts.NO_ANSWER_REPLY
     assert models.answerer.calls == []
-    assert [e for e in events if e["type"] == "sources"][0]["sources"] == []
+    assert next(e for e in events if e["type"] == "sources")["sources"] == []
 
 
 def test_follow_up_uses_only_recent_history(sales, admin, models, monkeypatch):  # TC-010 and the cost fix

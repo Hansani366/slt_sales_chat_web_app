@@ -1,6 +1,6 @@
 """Login and roles and accounts (FR-001 to FR-006, NFR-010)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from fastapi.testclient import TestClient
@@ -90,7 +90,7 @@ def test_password_reset(monkeypatch):  # TC-005
 
 def test_expired_session_is_refused():  # TC-006
     user = make_user("idle@example.lk")
-    old = datetime.now(timezone.utc) - timedelta(minutes=1)
+    old = datetime.now(UTC) - timedelta(minutes=1)
     token = jwt.encode({"sub": str(user.id), "exp": old}, config.JWT_SECRET, algorithm="HS256")
     client = TestClient(app, cookies={COOKIE_NAME: token})
     assert client.get("/api/auth/me").json()["detail"] == "session_expired"

@@ -58,6 +58,11 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   
 - Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `src/globals.css` (deep blue and green). The real SLT logo must not be used: `Logo.tsx` is a grey placeholder.
 - The project requirement is React (not Next.js). Do not add server rendering or a Node server. Check the web app with `npm run lint` and `npm run build` (`tsc` then `vite build`).
 
+## Code checks
+
+- Pre-commit hooks run on every commit: file hygiene, gitleaks (secrets) and `ruff check` (`ruff.toml`) and ESLint for `web/`. Run them all with `uvx pre-commit run --all-files`. Do not skip them with `--no-verify`.
+- Dependabot: `.github/dependabot.yml` for GitHub and `.gitlab/dependabot.yml` with `.gitlab/dependabot-ci.yml` for GitLab (dependabot-gitlab, weekly pipeline schedule with `DEPENDABOT=true`). Keep both config files in step.
+
 ## Deployment
 
 Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are five containers. `db` is pgvector/pgvector:pg16 and `embed` is TEI with BAAI/bge-m3. `api` and `web` (Nginx with the built React files) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.

@@ -23,17 +23,18 @@ os.environ.update(
     OPENAI_API_KEY="test",
 )
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from langchain_core.language_models import BaseChatModel  # noqa: E402
-from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage  # noqa: E402
-from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+from pydantic import Field
 
-from slt_chat_api import agent, config, tei  # noqa: E402
-from slt_chat_api.db import Base, SessionLocal, engine  # noqa: E402
-from slt_chat_api.main import app  # noqa: E402
-from slt_chat_api.models import User  # noqa: E402
-from slt_chat_api.security import hash_password, limiter  # noqa: E402
+from slt_chat_api import agent, config, tei
+from slt_chat_api.db import Base, SessionLocal, engine
+from slt_chat_api.main import app
+from slt_chat_api.models import User
+from slt_chat_api.security import hash_password, limiter
 
 PASSWORD = "correct-horse-battery"
 
@@ -68,7 +69,7 @@ class RuleModel(BaseChatModel):
     """Replies with reply_fn(messages). Streams word by word like the real model."""
 
     reply_fn: Callable[[list[BaseMessage]], str]
-    calls: list = []
+    calls: list = Field(default_factory=list)
     error: bool = False
 
     @property

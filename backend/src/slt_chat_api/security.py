@@ -11,7 +11,7 @@ import secrets
 import threading
 import time
 from collections import defaultdict, deque
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -54,7 +54,7 @@ def _secret() -> str:
 
 
 def set_session_cookie(response: Response, user: User) -> None:
-    expires = datetime.now(timezone.utc) + timedelta(minutes=config.SESSION_IDLE_MINUTES)
+    expires = datetime.now(UTC) + timedelta(minutes=config.SESSION_IDLE_MINUTES)
     token = jwt.encode({"sub": str(user.id), "exp": expires}, _secret(), algorithm="HS256")
     response.set_cookie(
         COOKIE_NAME,

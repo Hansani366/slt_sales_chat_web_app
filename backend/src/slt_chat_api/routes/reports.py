@@ -4,7 +4,7 @@ The sales manager sees numbers and not chat text (ISD data rules).
 """
 
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
@@ -59,7 +59,7 @@ def summary(db: Session = Depends(get_db)):
     today = usage.today()
     this_monday = today - timedelta(days=today.weekday())
     weeks = [this_monday - timedelta(weeks=n) for n in range(WEEKS - 1, -1, -1)]
-    since = datetime.combine(weeks[0], datetime.min.time(), tzinfo=ZoneInfo(config.TIMEZONE)).astimezone(timezone.utc)
+    since = datetime.combine(weeks[0], datetime.min.time(), tzinfo=ZoneInfo(config.TIMEZONE)).astimezone(UTC)
 
     # FR-036: chats per user per week
     counts: dict[int, Counter] = defaultdict(Counter)
