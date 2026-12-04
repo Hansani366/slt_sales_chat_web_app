@@ -1,20 +1,18 @@
-"use client";
-
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { useState } from "react";
 
 import AuthCard from "@/components/AuthCard";
 import { btn, ErrorNote, input } from "@/components/ui";
 import { api, ApiError, json } from "@/lib/api";
 
 function ResetForm() {
-  const token = useSearchParams().get("token") ?? "";
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,7 +24,7 @@ function ResetForm() {
     setError(null);
     try {
       await api("/api/auth/reset", json("POST", { token, password }), false);
-      router.push("/login?reason=reset");
+      navigate("/login?reason=reset");
     } catch (err) {
       setError((err as ApiError).message);
       setBusy(false);
@@ -72,10 +70,8 @@ function ResetForm() {
 export default function ResetPasswordPage() {
   return (
     <AuthCard title="Set a new password">
-      <Suspense fallback={null}>
-        <ResetForm />
-      </Suspense>
-      <Link href="/login" className="mt-4 block text-center text-sm text-brand hover:underline">
+      <ResetForm />
+      <Link to="/login" className="mt-4 block text-center text-sm text-brand hover:underline">
         Back to log in
       </Link>
     </AuthCard>

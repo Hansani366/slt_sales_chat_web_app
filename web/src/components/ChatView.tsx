@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, ApiError, json, type ChatDetail, type Customer, type Message, type Source } from "@/lib/api";
@@ -22,8 +19,10 @@ function toUi(m: Message): UiMessage {
 }
 
 export default function ChatView() {
-  // usePathname follows window.history.replaceState, which runs after the first question of a new chat.
-  const pathname = usePathname();
+  // The URL changes to /chat/<id> after the first question of a new chat. Both URLs use one route
+  // (App.tsx). So this view stays mounted and the answer keeps streaming.
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const match = /^\/chat\/(\d+)/.exec(pathname);
   const urlId = match ? Number(match[1]) : null;
 
@@ -102,7 +101,7 @@ export default function ChatView() {
         const chat = await api<ChatDetail>("/api/chats", json("POST", {}));
         id = chat.id;
         setChatId(id);
-        window.history.replaceState(null, "", `/chat/${id}`);
+        navigate(`/chat/${id}`, { replace: true });
       }
       setMessages((list) => [
         ...list,
@@ -166,7 +165,7 @@ export default function ChatView() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-2.5">
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h1>
         {chatId !== null && (
-          <Link href="/chat" className={btn.small}>
+          <Link to="/chat" className={btn.small}>
             + New chat
           </Link>
         )}

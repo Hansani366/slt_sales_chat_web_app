@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The SLT Sales Chat Web App: a web app with a chat AI agent (RAG on pgvector) for the business sales team of Sri Lanka Telecom. It is a first release and not a POC (weeks 11-14 of the internship). It implements `docs/requirements.md` (the SRS with the IDs `FR-*` and `NFR-*` and `TC-*`). `docs/industry_scope.md` (the ISD with the IDs `ISD-*`) comes first: **read it before you plan or change anything.** If a request breaks a MUST NOT rule then stop and tell the developer. Build only the ISD "Build" group. Ask before you add anything from the "Skip" group. It has Sinhala answers and CI/CD and chat export as PDF. List the ISD rules each change touches in the commit message. `docs/README.md` lists every document and the known differences between the SRS and the code.
 
-One repo has two parts. `backend/` is FastAPI + SQLAlchemy + LangGraph + the scraper on Python 3.12 with uv. `web/` is Next.js 16 + React 19 + Tailwind 4. One `.env` at the repo root (copy `sample.env`).
+One repo has two parts. `backend/` is FastAPI + SQLAlchemy + LangGraph + the scraper on Python 3.12 with uv. `web/` is React 19 + Vite + React Router + Tailwind 4. It is a single page app with no server code. One `.env` at the repo root (copy `sample.env`).
 
 ## Commands
 
@@ -50,17 +50,17 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   
 
 ### Web (`web/src/`)
 
-- Every page is a client component that loads data after login. `cacheComponents` is off on purpose (`next.config.ts`).
+- Every page loads its data in the browser after login. `App.tsx` holds the routes. Pages are in `pages/`. `vite.config.ts` sends `/api` to `API_URL` (default `http://localhost:8000`) in `npm run dev`.
 - `components/AppShell.tsx`: loads `/api/auth/me` and shows the menus of the role (FR-002). It logs out after 30 idle minutes. `useUser()` gives the user.
-- `components/ChatView.tsx` serves `/chat` and `/chat/<id>` through the optional catch-all route `app/(app)/chat/[[...id]]`. A new chat is created on the first question and the URL changes with `window.history.replaceState`. The chat id comes from `usePathname()` (which follows `replaceState`) and the URL is not followed while an answer streams. Keep that, or the first answer of a new chat is lost.
-- `components/Markdown.tsx`: answers render with react-markdown without raw HTML or images. Links work only for `ALLOWED_LINK_DOMAINS` (ISD-013). Tables sit in a scroll box (the week 14 fix for 360px screens).
+- `components/ChatView.tsx` serves `/chat` and `/chat/<id>` through one route `/chat/*` in `App.tsx`. A new chat is created on the first question and the URL changes with `navigate(..., { replace: true })`. One route keeps the view mounted. The chat id comes from `useLocation()` and the URL is not followed while an answer streams. Keep both, or the first answer of a new chat is lost.
+- `components/Markdown.tsx`: answers render with react-markdown without raw HTML or images. Links work only for `ALLOWED_LINK_DOMAINS` (ISD-013). The web image gets it as `VITE_ALLOWED_LINK_DOMAINS` at build time. Tables sit in a scroll box (the week 14 fix for 360px screens).
 - `lib/api.ts`: fetch wrapper and types. A 401 sends the user to `/login`. Error codes from the API (`{"detail": "<code>"}`) map to English text in `lib/text.ts`.
-- Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `app/globals.css` (deep blue and green). The real SLT logo must not be used: `Logo.tsx` is a grey placeholder.
-- Next.js 16 differs from older versions. Read `web/node_modules/next/dist/docs/` before using a Next.js API you are not sure of (see `web/AGENTS.md`).
+- Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `src/globals.css` (deep blue and green). The real SLT logo must not be used: `Logo.tsx` is a grey placeholder.
+- The project requirement is React (not Next.js). Do not add server rendering or a Node server. Check the web app with `npm run lint` and `npm run build` (`tsc` then `vite build`).
 
 ## Deployment
 
-Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are five containers. `db` is pgvector/pgvector:pg16 and `embed` is TEI with BAAI/bge-m3. `api` and `web` (Next.js standalone) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.
+Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are five containers. `db` is pgvector/pgvector:pg16 and `embed` is TEI with BAAI/bge-m3. `api` and `web` (Nginx with the built React files) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.
 
 ## Writing rules
 

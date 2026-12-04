@@ -27,7 +27,7 @@ Cybergate Services built it in weeks 11-14 of the internship (10-08-2026 to 06-0
 
 ```text
 Browser ──HTTPS──> host Nginx ──> nginx container ──/api──> API (FastAPI + LangGraph) ──> PostgreSQL + pgvector
-                                         └──────── / ─────> web (Next.js)                └──> TEI (bge-m3)
+                                         └──────── / ─────> web (React)                  └──> TEI (bge-m3)
                                                                                           └──> OpenAI API
 ```
 
@@ -50,7 +50,7 @@ Every document is split into chunks of at most 800 tokens. The TEI tokenizer cou
 | Folder | What it is |
 | --- | --- |
 | `backend/` | FastAPI and SQLAlchemy and the LangGraph agent and the scraper. Python 3.12 with uv. |
-| `web/` | Next.js 16 and React 19 and Tailwind CSS 4. Mobile first. |
+| `web/` | React 19 with Vite and React Router and Tailwind CSS 4. Mobile first. |
 | `nginx/` | The Nginx config inside Docker Compose. It turns off buffering for the answer stream. |
 | `scripts/` | The daily database backup and the 50-question test set runner. |
 | `samples/` | A made-up price list and sample test questions for local runs. |

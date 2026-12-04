@@ -119,7 +119,6 @@ function goToLogin(code: string) {
   if (typeof window === "undefined" || window.location.pathname.startsWith("/login")) return;
   const reason = code === "session_expired" ? "?reason=idle" : code === "account_disabled" ? "?reason=disabled" : "";
   // A full page load clears every chat and user detail held in memory.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/login${reason}`);
 }
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 
 import { Card, ErrorNote, Page, PageTitle } from "@/components/ui";

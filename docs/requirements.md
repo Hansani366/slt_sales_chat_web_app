@@ -381,7 +381,7 @@ The team will confirm the final stack in the system design stage. This is the fi
 
 | Layer | Proposed tool | Reason |
 | --- | --- | --- |
-| Frontend | React with Next.js | Quick to build responsive pages |
+| Frontend | React with Vite | Quick to build responsive pages. Nginx serves the built files. |
 | Backend API | Python with FastAPI | Good LLM and AI libraries |
 | Database | PostgreSQL | Stores users and chats and notes |
 | Vector search | pgvector inside PostgreSQL | Finds the right product text for each question |

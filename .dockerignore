@@ -5,7 +5,7 @@
 **/__pycache__
 **/.pytest_cache
 **/node_modules
-web/.next
+web/dist
 backups
 price_lists
 docs
