@@ -9,7 +9,7 @@
 | Reviewed by | Not yet reviewed |
 | Planned period | Week 11 to Week 14 (10-08-2026 to 06-09-2026) |
 | Standard | ISO/IEC/IEEE 29148:2018 |
-| Status | Version 2.2 (waiting for review) |
+| Status | Version 2.3 (waiting for review) |
 
 ### Version history
 
@@ -19,6 +19,7 @@
 | 2.0 | 21-11-2026 | Moved to the ISO/IEC/IEEE 29148 structure. Added "shall" wording and three-digit IDs. Added verification methods and a traceability matrix. Updated the WhatsApp pricing facts in section 3.9.1 with the October 2026 changes. |
 | 2.1 | 21-11-2026 | Moved the timeline to weeks 11-14 of the final internship plan. Updated the dates that depend on it. Changed GitLab CI to manual deployment. |
 | 2.2 | 21-11-2026 | Added the Industry Scoping Document as REF-11. |
+| 2.3 | 04-12-2026 | Section 4.2: the test plan follows ISO/IEC/IEEE 29119-3 and not IEEE 730. IEEE 730 is for the QA plan. |
 
 ## 1. Introduction
 
@@ -451,7 +452,7 @@ Developer testing:
 
 QA:
 
-- Write a test plan that follows IEEE 730 (REF-03).
+- Write a test plan that follows ISO/IEC/IEEE 29119-3 (REF-04). IEEE 730 (REF-03) is for the QA plan and not for the test plan.
 - Build a test set of at least 50 real sales questions with correct answers.
 - Run every test case in section 4.3.
 - Run regression tests after each release.
