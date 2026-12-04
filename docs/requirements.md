@@ -125,7 +125,7 @@ The app is a new and separate system. It does not connect to SLT billing or CRM 
 | ID | Document |
 | --- | --- |
 | REF-01 | ISO/IEC/IEEE 29148:2018. Requirements engineering. |
-| REF-02 | ISO/IEC 25010. Software product quality model. |
+| REF-02 | ISO/IEC 25010:2023. Product quality model. |
 | REF-03 | IEEE 730. Software quality assurance processes. |
 | REF-04 | ISO/IEC/IEEE 29119-3. Test documentation. |
 | REF-05 | Cybergate best practices (`references/cybergate_best_practices.md`). Git branch and tag names. |
@@ -256,14 +256,14 @@ The scraper builds the main part of the knowledge base from the SLT business web
 
 ### 3.3 Usability Requirements
 
-| ID | Area (ISO/IEC 25010) | Requirement |
+| ID | Area (ISO/IEC 25010:2023) | Requirement |
 | --- | --- | --- |
 | NFR-001 | Interaction capability | Every screen shall work without side scrolling on screens from 360px wide. |
 | NFR-002 | Interaction capability | In UAT a new sales person shall ask a first question within 2 minutes without training. |
 
 ### 3.4 Performance Requirements
 
-| ID | Area (ISO/IEC 25010) | Requirement |
+| ID | Area (ISO/IEC 25010:2023) | Requirement |
 | --- | --- | --- |
 | NFR-003 | Performance efficiency | For 95% of questions the first words of an answer shall appear within 3 seconds. |
 | NFR-004 | Performance efficiency | For 95% of requests the login and chat history and admin pages shall load within 2 seconds. |
@@ -297,7 +297,7 @@ The app uses one PostgreSQL database with the pgvector add-on.
 ### 3.7 Standards Compliance
 
 - This document follows ISO/IEC/IEEE 29148:2018 (REF-01).
-- Quality requirements use the ISO/IEC 25010 areas (REF-02).
+- Quality requirements use the quality characteristics of ISO/IEC 25010:2023 (REF-02). Availability is part of Reliability. Confidentiality is part of Security. Flexibility was called Portability in the 2011 version.
 - The QA plan follows IEEE 730 (REF-03). The test report follows ISO/IEC/IEEE 29119-3 (REF-04).
 - Git branches and tags follow the Cybergate naming rules (REF-05).
 - The release follows the Cybergate release readiness guide (REF-06).
@@ -308,15 +308,16 @@ The app uses one PostgreSQL database with the pgvector add-on.
 | --- | --- | --- |
 | NFR-006 | Reliability | When the LLM API fails the app shall show an error message. The chat shall stay saved. |
 | NFR-007 | Reliability | The database shall be backed up once a day. |
-| NFR-008 | Availability | The app shall be online at least 99% of the time from 07-09-2026 to 30-11-2026. |
+| NFR-008 | Reliability (availability) | The app shall be online at least 99% of the time from 07-09-2026 to 30-11-2026. |
 | NFR-009 | Security | All traffic shall use HTTPS. |
 | NFR-010 | Security | Passwords shall be stored only as salted hashes. |
 | NFR-011 | Security | API keys shall stay on the server. The browser shall never receive them. |
 | NFR-012 | Security | A user shall not be able to open the chats or notes of another user. |
 | NFR-013 | Security | Server logs shall not contain passwords or chat message text. |
 | NFR-014 | Maintainability | The admin shall be able to update product data without a code change. |
-| NFR-015 | Portability | The full app shall start on a new Linux server with one Docker Compose command. |
-| NFR-016 | Portability | The app shall work on the latest Chrome and Safari on a laptop. It shall also work on Chrome on Android. |
+| NFR-015 | Flexibility | The full app shall start on a new Linux server with one Docker Compose command. |
+| NFR-016 | Flexibility | The app shall work on the latest Chrome and Safari on a laptop. It shall also work on Chrome on Android. |
+| NFR-017 | Compatibility | The app shall run on a shared VPS next to other company apps. Only the Nginx container shall use a host port and only on 127.0.0.1. |
 
 ### 3.9 Supporting Information
 
@@ -598,6 +599,7 @@ Source codes:
 | NFR-014 | MTG | Test | TC-026 |
 | NFR-015 | MTG | Demonstration | Start the app on a fresh test server |
 | NFR-016 | MTG | Test | TC-031 |
+| NFR-017 | MTG | Inspection | Read `docker-compose.yml` |
 
 ### Appendix D: Project Plan
 
