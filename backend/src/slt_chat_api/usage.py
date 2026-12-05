@@ -17,8 +17,8 @@ def today() -> date:
 
 
 def _prices(model_name: str) -> tuple[float, float]:
-    """USD per 1 million input and output tokens. OpenAI adds a date to the model name."""
-    if model_name.startswith(config.ROUTER_MODEL):
+    """USD per 1 million input and output tokens. Any other model name gets the answer prices."""
+    if model_name.removeprefix("models/") == config.ROUTER_MODEL:
         return config.ROUTER_PRICE_IN, config.ROUTER_PRICE_OUT
     return config.ANSWER_PRICE_IN, config.ANSWER_PRICE_OUT
 
@@ -63,6 +63,6 @@ def cost_today() -> float:
 def over_budget() -> bool:
     """The app stops answering for the day when the cost passes DAILY_COST_LIMIT_USD.
 
-    This is a second guard. Also set a spend limit in the OpenAI dashboard (ISD-011).
+    This is a second guard. Also set a spend limit in Google AI Studio (ISD-011).
     """
     return config.DAILY_COST_LIMIT_USD > 0 and cost_today() >= config.DAILY_COST_LIMIT_USD

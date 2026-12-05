@@ -28,7 +28,7 @@ cp sample.env .env
 chmod 600 .env
 openssl rand -hex 32          # use the output as JWT_SECRET
 openssl rand -hex 24          # use the output as POSTGRES_PASSWORD
-nano .env                     # set APP_URL JWT_SECRET POSTGRES_PASSWORD OPENAI_API_KEY and SMTP_*
+nano .env                     # set APP_URL JWT_SECRET POSTGRES_PASSWORD GOOGLE_API_KEY and SMTP_*
 
 # 3. Start
 docker compose up -d --build
@@ -121,7 +121,7 @@ The models volume needs no backup. TEI downloads the model again.
 | --- | --- |
 | Containers are up | `docker compose ps` |
 | Errors in the API | `docker compose logs --since 24h api | grep -E "ERROR|WARNING"` |
-| LLM cost of the day | The Reports page. Also set a monthly spend limit in the OpenAI dashboard (ISD-011). |
+| LLM cost of the day | The Reports page. Also set a monthly spend limit in Google AI Studio (ISD-011). |
 | Answers with a thumbs down | The Knowledge base page. Fix the document or the prompt. |
 | Disk space | `df -h` and `docker system df` |
 | Backup ran | `tail backups/backup.log` |

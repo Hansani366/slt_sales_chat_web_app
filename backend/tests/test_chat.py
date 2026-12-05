@@ -111,17 +111,18 @@ def test_rate_limit(sales, models, monkeypatch):  # ISD-012
 
 def test_daily_budget(sales, monkeypatch):  # ISD-011
     monkeypatch.setattr(config, "DAILY_COST_LIMIT_USD", 1.0)
-    usage.record({config.ANSWER_MODEL + "-2025-04-14": {"input_tokens": 1_000_000, "output_tokens": 500_000}})
+    usage.record({config.ANSWER_MODEL: {"input_tokens": 1_000_000, "output_tokens": 500_000}})
     assert ask(sales, new_chat(sales), "hi").status_code == 503
 
 
 def test_usage_record_adds_up():  # TC-029 and FR-035
-    usage.record({"gpt-4.1-nano-2025-04-14": {"input_tokens": 1000, "output_tokens": 100}})
-    usage.record({"gpt-4.1-mini-2025-04-14": {"input_tokens": 2000, "output_tokens": 200}})
+    usage.record({config.ROUTER_MODEL: {"input_tokens": 1000, "output_tokens": 100}})
+    usage.record({"models/" + config.ROUTER_MODEL: {"input_tokens": 500, "output_tokens": 50}})
+    usage.record({"gemini-answer-test": {"input_tokens": 2000, "output_tokens": 200}})
     with SessionLocal() as db:
         [row] = db.query(UsageCost).all()
-    assert (row.tokens_in, row.tokens_out) == (3000, 300)
-    expected = (1000 * config.ROUTER_PRICE_IN + 100 * config.ROUTER_PRICE_OUT + 2000 * config.ANSWER_PRICE_IN + 200 * config.ANSWER_PRICE_OUT) / 1e6
+    assert (row.tokens_in, row.tokens_out) == (3500, 350)
+    expected = (1500 * config.ROUTER_PRICE_IN + 150 * config.ROUTER_PRICE_OUT + 2000 * config.ANSWER_PRICE_IN + 200 * config.ANSWER_PRICE_OUT) / 1e6
     assert abs(row.cost_usd - expected) < 1e-9
 
 

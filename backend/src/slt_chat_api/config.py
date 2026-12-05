@@ -58,15 +58,15 @@ SMTP_PORT = env_int("SMTP_PORT", 587)
 SMTP_USER = env("SMTP_USER")
 SMTP_PASSWORD = env("SMTP_PASSWORD")
 
-# ---------- LLM (OpenAI) ----------
-OPENAI_API_KEY = env("OPENAI_API_KEY")
-ANSWER_MODEL = env("ANSWER_MODEL", "gpt-4.1-mini")
-ROUTER_MODEL = env("ROUTER_MODEL", "gpt-4.1-nano")
-# USD for 1 million tokens. Check the OpenAI pricing page before a release.
-ANSWER_PRICE_IN = env_float("ANSWER_PRICE_IN", 0.40)
-ANSWER_PRICE_OUT = env_float("ANSWER_PRICE_OUT", 1.60)
-ROUTER_PRICE_IN = env_float("ROUTER_PRICE_IN", 0.10)
-ROUTER_PRICE_OUT = env_float("ROUTER_PRICE_OUT", 0.40)
+# ---------- LLM (Google Gemini API) ----------
+GOOGLE_API_KEY = env("GOOGLE_API_KEY")
+ANSWER_MODEL = env("ANSWER_MODEL", "gemini-3.5-flash-lite")
+ROUTER_MODEL = env("ROUTER_MODEL", "gemini-3.5-flash-lite")
+# USD for 1 million tokens. Check the Gemini API pricing page before a release.
+ANSWER_PRICE_IN = env_float("ANSWER_PRICE_IN", 0.30)
+ANSWER_PRICE_OUT = env_float("ANSWER_PRICE_OUT", 2.50)
+ROUTER_PRICE_IN = env_float("ROUTER_PRICE_IN", 0.30)
+ROUTER_PRICE_OUT = env_float("ROUTER_PRICE_OUT", 2.50)
 LLM_TIMEOUT_S = env_float("LLM_TIMEOUT_S", 30)
 MAX_OUTPUT_TOKENS = env_int("MAX_OUTPUT_TOKENS", 700)
 HISTORY_LIMIT = env_int("HISTORY_LIMIT", 6)  # messages sent to the LLM (diary week 13)

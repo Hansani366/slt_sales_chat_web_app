@@ -28,14 +28,14 @@ Cybergate Services built it in weeks 11-14 of the internship (10-08-2026 to 06-0
 ```text
 Browser ──HTTPS──> host Nginx ──> nginx container ──/api──> API (FastAPI + LangGraph) ──> PostgreSQL + pgvector
                                          └──────── / ─────> web (React)                  └──> TEI (bge-m3)
-                                                                                          └──> OpenAI API
+                                                                                          └──> Google Gemini API
 ```
 
 1. The sales person sends a question.
 2. The **route** node sorts it with a small model. A greeting or an off-topic question gets a fixed reply and costs no answer tokens.
 3. The **retrieve** node turns the question into a vector with `bge-m3` on our own TEI server. pgvector finds the closest product chunks.
 4. If no chunk is close enough the agent says "I don't know". It does not call the LLM.
-5. The **answer** node sends the chunks and the last few messages to the OpenAI model. It answers only from the chunks.
+5. The **answer** node sends the chunks and the last few messages to the Gemini model. It answers only from the chunks.
 6. The answer streams to the browser. The app shows the sources under it.
 
 The knowledge base has two sources:
