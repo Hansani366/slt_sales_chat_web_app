@@ -52,7 +52,7 @@
 **General**
 
 - Use SLT style colours on a clean white layout. Use a deep blue as the main colour and a green accent.
-- Do not copy the real SLT logo. Use a placeholder box that says "Logo".
+- Use the SLTMOBITEL Enterprise logo at the top of the menu and on the login page.
 - Every screen works from 360px wide with no side scrolling. (NFR-001)
 - A new sales person asks a first question within 2 minutes without training. (NFR-002)
 
@@ -82,7 +82,7 @@ Output:
 Style:
 - Clean white layout.
 - Main colour is a deep blue. Accent colour is green.
-- Use a grey box with the word "Logo" in place of a real logo.
+- Show the SLTMOBITEL Enterprise logo at the top of the menu and on the login page.
 - Rounded cards and clear spacing. Simple icons.
 - Every screen must work from 360px wide without side scrolling.
 

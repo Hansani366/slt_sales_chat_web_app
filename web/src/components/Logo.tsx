@@ -1,17 +1,16 @@
-// The real SLT logo is not used. A grey box with the word "Logo" stands in for it.
+// The SLTMOBITEL Enterprise logo (public/slt-logo.png) with the app name next to it.
 export default function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <div
-        aria-hidden
-        className={`flex items-center justify-center rounded-lg bg-gray-200 font-semibold text-gray-500 ${
-          compact ? "h-8 w-12 text-[10px]" : "h-10 w-14 text-xs"
-        }`}
-      >
-        Logo
-      </div>
+      <img
+        src="/slt-logo.png"
+        alt="SLTMOBITEL Enterprise"
+        width={231}
+        height={107}
+        className={`w-auto shrink-0 ${compact ? "h-8" : "h-11"}`}
+      />
       <div className="leading-tight">
-        <div className={`font-bold text-brand ${compact ? "text-sm" : "text-base"}`}>SLT Sales Chat</div>
+        <div className={`font-bold text-brand ${compact ? "text-sm" : "text-base"}`}>Sales Chat</div>
         {!compact && <div className="text-xs text-muted">Business product assistant</div>}
       </div>
     </div>
