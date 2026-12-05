@@ -55,7 +55,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db   # only
 - `components/ChatView.tsx` serves `/chat` and `/chat/<id>` through one route `/chat/*` in `App.tsx`. A new chat is created on the first question and the URL changes with `navigate(..., { replace: true })`. One route keeps the view mounted. The chat id comes from `useLocation()` and the URL is not followed while an answer streams. Keep both, or the first answer of a new chat is lost.
 - `components/Markdown.tsx`: answers render with react-markdown without raw HTML or images. Links work only for `ALLOWED_LINK_DOMAINS` (ISD-013). The web image gets it as `VITE_ALLOWED_LINK_DOMAINS` at build time. Tables sit in a scroll box (the week 14 fix for 360px screens).
 - `lib/api.ts`: fetch wrapper and types. A 401 sends the user to `/login`. Error codes from the API (`{"detail": "<code>"}`) map to English text in `lib/text.ts`.
-- Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `src/globals.css` (deep blue and green). The real SLT logo must not be used: `Logo.tsx` is a grey placeholder.
+- Every screen must work at 360px with no side scroll (NFR-001). Colours are CSS variables in `src/globals.css` (deep blue and green). `Logo.tsx` shows the SLTMOBITEL Enterprise logo (`public/slt-logo.png`). `public/slt-mark.png` (its stripe mark) is the tab icon.
 - The project requirement is React (not Next.js). Do not add server rendering or a Node server. Check the web app with `npm run lint` and `npm run build` (`tsc` then `vite build`).
 
 ## Code checks
