@@ -1,13 +1,13 @@
-"""Split text into chunks of at most CHUNK_MAX_TOKENS bge-m3 tokens (FR-030).
+"""Split text into chunks of at most CHUNK_MAX_TOKENS tokens of the embedding model (FR-030).
 
 1. Split by characters with a size that is usually under the limit.
-2. Count the real tokens of every piece with the TEI tokenizer in one batch.
+2. Count the real tokens of every piece with the Gemini countTokens API.
 3. Split again any piece that is still too long, with half the size.
 """
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from . import config, tei
+from . import config, embeddings
 
 CHARS_PER_TOKEN = 3  # a safe guess for English. The token check below has the last word.
 MIN_CHARS = 200
@@ -22,7 +22,7 @@ async def _split(text: str, chunk_chars: int) -> list[str]:
     pieces = [p.strip() for p in _splitter(chunk_chars).split_text(text) if p.strip()]
     if not pieces:
         return []
-    counts = await tei.count_tokens(pieces)
+    counts = await embeddings.count_tokens(pieces)
     result: list[str] = []
     for piece, count in zip(pieces, counts):
         if count <= config.CHUNK_MAX_TOKENS or chunk_chars <= MIN_CHARS:

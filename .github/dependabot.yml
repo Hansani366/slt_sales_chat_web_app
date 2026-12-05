@@ -41,7 +41,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
 
-  # Images in docker-compose.yml (PostgreSQL, TEI and Nginx)
+  # Images in docker-compose.yml (PostgreSQL and Nginx)
   - package-ecosystem: docker-compose
     directory: /
     schedule:

@@ -4,8 +4,8 @@ Steps for one document:
 
 1. Split the text into chunks (chunking.py).
 2. Hash each chunk. Skip the chunks whose hash is already saved for it.
-3. Embed only the new chunks with TEI. This happens before the transaction.
-   So a TEI error keeps the old chunks in place.
+3. Embed only the new chunks with Gemini. This happens before the transaction.
+   So an embedding error keeps the old chunks in place.
 4. In one transaction remove the old chunks that are gone and add the new ones.
    So the agent never reads a half-updated document.
 """
@@ -18,7 +18,7 @@ from datetime import datetime
 from pypdf import PdfReader
 from sqlalchemy import delete, select
 
-from . import chunking, tei
+from . import chunking, embeddings
 from .db import SessionLocal, in_thread
 from .models import Chunk, Document, utcnow
 
@@ -76,7 +76,7 @@ async def save_document(document_id: int, text: str, updated_at: datetime | None
 
     known = await in_thread(known_hashes)
     new = [c for c in chunks if sha(c) not in known]
-    vectors = await tei.embed(new) if new else []  # embed first: a TEI error keeps the old chunks
+    vectors = await embeddings.embed(new) if new else []  # embed first: an embedding error keeps the old chunks
 
     def apply() -> SaveResult:
         with SessionLocal() as db, db.begin():

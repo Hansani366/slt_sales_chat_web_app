@@ -20,7 +20,7 @@ const MESSAGES: Record<string, string> = {
   unreadable_pdf: "The PDF could not be read.",
   not_utf8_text: "The text file must use UTF-8.",
   file_too_large: "The file is too large.",
-  embedding_server_unavailable: "The embedding server is not ready. The old version stays in place. Try again later.",
+  embedding_service_unavailable: "The embedding service did not answer. The old version stays in place. Try again later.",
   document_not_found: "This document no longer exists.",
   scrape_already_running: "A scrape is already running.",
   invalid_input: "Please check the form. Some values are not valid.",

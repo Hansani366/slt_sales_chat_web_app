@@ -106,6 +106,7 @@ The app is a new and separate system. It does not connect to SLT billing or CRM 
 | CI/CD | Continuous Integration and Continuous Delivery. Automatic build and deployment on each code change. |
 | CRM | Customer Relationship Management system. |
 | Docker | A tool that runs an app inside a container. A container holds the app and everything it needs. |
+| Embedding model | A model that turns a text into a vector. Texts with a similar meaning get close vectors. |
 | HTTPS | The secure version of HTTP. It encrypts traffic between the browser and the server. |
 | Knowledge base | The approved SLT product pages and documents that the agent uses to answer. |
 | LLM | Large language model. The AI model that reads text and writes answers. |
@@ -114,7 +115,6 @@ The app is a new and separate system. It does not connect to SLT billing or CRM 
 | robots.txt | A file on a website that tells automatic programs which pages they may read. |
 | SDLC | Software Development Life Cycle. The stages from planning to maintenance. |
 | SRS | Software Requirements Specification. This document. |
-| TEI | Text Embeddings Inference. An open source server from Hugging Face that runs the embedding model. |
 | Token | A small piece of text that an LLM reads or writes. LLM providers charge per token. |
 | UAT | User acceptance testing. Real users test the app and sign off. |
 | Vector | A list of numbers that holds the meaning of a text. |
@@ -156,7 +156,7 @@ The app has no special hardware. Users need a laptop or a smartphone with a mode
 | Interface | Use |
 | --- | --- |
 | LLM API (Google Gemini is proposed) | Sorts each question and writes answers |
-| TEI server with `BAAI/bge-m3` | Turns document chunks and questions into vectors. It runs on the Cybergate VPS. |
+| Gemini embedding API (`gemini-embedding-001`) | Turns document chunks and questions into vectors. It uses the same Gemini API account as the LLM. |
 | PostgreSQL with pgvector | Stores app data and document vectors |
 | Email service | Sends password reset emails |
 | SLT business website (REF-07) | Source of the product pages that the web scraper reads |
@@ -166,7 +166,7 @@ The app has no special hardware. Users need a laptop or a smartphone with a mode
 - The browser talks to the backend through a REST API over HTTPS.
 - The backend streams answers to the browser over HTTPS.
 - The backend calls the LLM API over HTTPS.
-- The backend calls the TEI server inside the private Docker network. Its port is not open to the internet.
+- The backend calls the Gemini embedding API over HTTPS.
 - The web scraper reads the SLT business website over HTTPS.
 
 ### 3.2 Functional Requirements
@@ -292,8 +292,9 @@ The app uses one PostgreSQL database with the pgvector add-on.
 - The app shall not connect to SLT billing or CRM systems.
 - The app shall be online on a public HTTPS URL before the final internship viva.
 - The LLM provider and budget need Cybergate approval (Appendix F).
-- The app shall use one embedding model (`bge-m3`) for documents and questions. Vectors from two different models cannot be compared.
-- The app shall use no paid embedding API. A paid API would charge again each time the documents are loaded.
+- The app shall use one embedding model (`gemini-embedding-001` with 1024 numbers) for documents and questions. Vectors from two different models cannot be compared.
+- The app shall use the Gemini API for embeddings. It is the same provider as the LLM (ISD-025). So no embedding server runs on the VPS.
+- The app shall embed only new or changed chunks. So a reload of the documents costs almost nothing.
 
 ### 3.7 Standards Compliance
 
@@ -387,7 +388,7 @@ The team will confirm the final stack in the system design stage. This is the fi
 | Backend API | Python with FastAPI | Good LLM and AI libraries |
 | Database | PostgreSQL | Stores users and chats and notes |
 | Vector search | pgvector inside PostgreSQL | Finds the right product text for each question |
-| Embeddings | `BAAI/bge-m3` on Text Embeddings Inference (TEI) | Free and open source. Runs on our own server. It also supports Sinhala for a later release. |
+| Embeddings | Google Gemini API (`gemini-embedding-001`) | Same provider and key as the LLM. No model to download or host. So the server stays small and the first start is fast. It supports more than 100 languages. These include Sinhala for a later release. |
 | Web scraper | Python with httpx and BeautifulSoup and trafilatura | The SLT pages are plain HTML. So no browser is needed. |
 | LLM | Google Gemini API (Gemini Flash-Lite) | Writes clear English answers and streams them word by word (FR-013 and FR-017). It has a low token price and a fast first word. Use a paid project so Google does not use the prompts for training. The final provider needs Cybergate approval (Appendix F). |
 | Hosting | Docker containers on a cloud VPS with Nginx | Simple to deploy and restart |
@@ -398,7 +399,7 @@ The team will confirm the final stack in the system design stage. This is the fi
 The agent uses RAG.
 
 1. The sales person sends a question.
-2. The backend turns the question into a vector with `bge-m3`.
+2. The backend turns the question into a vector with `gemini-embedding-001`.
 3. The backend finds the closest product chunks in pgvector.
 4. The backend sends the question and the product chunks to the LLM.
 5. The LLM writes an answer that uses only that text.
@@ -423,7 +424,7 @@ A scraper run has these steps:
 3. Fetch each page. Wait 2 seconds between two requests.
 4. Keep the main text of the page with trafilatura.
 5. Hash the text. Skip the pages whose hash did not change.
-6. Split the new text into chunks. Embed them with `bge-m3` like the uploaded documents.
+6. Split the new text into chunks. Embed them with `gemini-embedding-001` like the uploaded documents.
 7. Remove the documents of pages that now return "404 Not Found".
 8. Write the scrape report.
 

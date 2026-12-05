@@ -11,7 +11,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import config, ingest, scraper, tei
+from .. import config, embeddings, ingest, scraper
 from ..db import SessionLocal, get_db, in_thread
 from ..models import ROLES, Chunk, Document, Message, ScrapeRun, User
 from ..schemas import UserOut
@@ -114,10 +114,10 @@ async def _read_upload(file: UploadFile) -> tuple[str, str, str]:
 async def _load(document_id: int, text: str, is_new: bool) -> None:
     try:
         await ingest.save_document(document_id, text)
-    except tei.EmbeddingError:
+    except embeddings.EmbeddingError:
         if is_new:
             await in_thread(ingest.remove_document, document_id)
-        raise HTTPException(502, "embedding_server_unavailable") from None
+        raise HTTPException(502, "embedding_service_unavailable") from None
 
 
 @router.post("/documents", response_model=DocumentOut, status_code=201)

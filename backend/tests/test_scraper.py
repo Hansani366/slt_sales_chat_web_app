@@ -54,7 +54,7 @@ class FakeSite:
 
 
 @pytest.fixture
-def site(fake_tei, monkeypatch) -> FakeSite:
+def site(fake_embeddings, monkeypatch) -> FakeSite:
     monkeypatch.setattr(config, "SCRAPER_SITE", SITE)
     monkeypatch.setattr(config, "SCRAPER_DELAY_S", 0)
     return FakeSite()
@@ -95,12 +95,12 @@ async def test_short_pages_are_listed(site):  # FR-045
     assert report["short_pages"] == [{"url": f"{SITE}/en/business/short", "words": 5}]
 
 
-async def test_second_run_embeds_nothing(site, fake_tei):  # TC-038 and FR-044
+async def test_second_run_embeds_nothing(site, fake_embeddings):  # TC-038 and FR-044
     await run(site)
-    fake_tei.embedded.clear()
+    fake_embeddings.embedded.clear()
     report = await run(site)
     assert report["added"] == [] and report["changed"] == [] and report["unchanged"] == 5
-    assert fake_tei.embedded == []
+    assert fake_embeddings.embedded == []
     site.pages["/en/business/ipvpn"] = page("IP VPN", "IP VPN now has a new option. " + LONG)
     report = await run(site)
     assert report["changed"] == [f"{SITE}/en/business/ipvpn"]

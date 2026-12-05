@@ -7,8 +7,8 @@ The first release is a manual deployment with Docker Compose on a cloud VPS (SRS
 | Item | Minimum |
 | --- | --- |
 | OS | Ubuntu 22.04 or 24.04 (x86_64) |
-| CPU and RAM | 4 vCPU and 8 GB RAM. The bge-m3 model on TEI needs about 3 GB. |
-| Disk | 30 GB. The model takes about 2.3 GB and the images about 3 GB. |
+| CPU and RAM | 2 vCPU and 4 GB RAM. Embeddings run on the Gemini API. So no model runs on the server. |
+| Disk | 20 GB. The images take about 1.5 GB. |
 | Software | Docker Engine with the Compose plugin. Nginx and Certbot on the host. |
 | Firewall | Open ports 22 and 80 and 443 only. |
 
@@ -32,7 +32,6 @@ nano .env                     # set APP_URL JWT_SECRET POSTGRES_PASSWORD GOOGLE_
 
 # 3. Start
 docker compose up -d --build
-docker compose logs -f embed  # wait until TEI says it is ready (the first start downloads the model)
 docker compose ps             # every service is "running". api is "healthy".
 
 # 4. The first admin
@@ -45,7 +44,8 @@ Check these values in `.env` before the first start:
 - `COOKIE_SECURE=true`.
 - `EMAIL_PROVIDER=smtp` with working SMTP values. `console` writes reset links into the log.
 - `DAILY_COST_LIMIT_USD` is the agreed daily budget.
-- `TEI_VERSION` is a pinned tag of the TEI CPU image.
+- `GOOGLE_API_KEY` is the key of a paid Gemini project. The answers and the embeddings both use it.
+- `EMBEDDING_MODEL` stays `gemini-embedding-001`. A new model means embedding every document again.
 
 ## 3. HTTPS on the host
 
@@ -113,7 +113,7 @@ Copy the backups to a second place each week. Restore a backup like this:
 gunzip -c backups/slt_chat_2026-09-04_0200.sql.gz | docker compose exec -T db psql -U slt_chat -d slt_chat
 ```
 
-The models volume needs no backup. TEI downloads the model again.
+The vectors are in the database. So the database backup keeps them too.
 
 ## 7. Daily checks
 

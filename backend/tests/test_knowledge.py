@@ -34,31 +34,31 @@ def test_bad_files_are_refused(admin, name, data, error):
     assert res.status_code == 400 and res.json()["detail"] == error
 
 
-async def test_chunks_stay_under_the_token_limit(fake_tei, monkeypatch):  # TC-025
+async def test_chunks_stay_under_the_token_limit(fake_embeddings, monkeypatch):  # TC-025
     monkeypatch.setattr(config, "CHUNK_MAX_TOKENS", 50)
     text = "\n\n".join(" ".join(f"Fibre package {p}-{n} has unlimited data." for n in range(40)) for p in range(5))
     chunks = await chunking.split_text(text)
-    counts = await fake_tei.count_tokens(chunks)
+    counts = await fake_embeddings.count_tokens(chunks)
     assert len(chunks) > 5 and max(counts) <= 50
     assert len(chunks) == len(set(chunks))
 
 
-def test_replace_embeds_only_changed_chunks(admin, fake_tei):  # TC-026 and FR-031
+def test_replace_embeds_only_changed_chunks(admin, fake_embeddings):  # TC-026 and FR-031
     doc = upload(admin, "Prices.txt", FIBRE_DOC + "\n\n" + "Cloud backup costs Rs. 2000 a month. " * 200)
-    fake_tei.embedded.clear()
+    fake_embeddings.embedded.clear()
     new_text = FIBRE_DOC.replace("Rs. 5000", "Rs. 5500") + "\n\n" + "Cloud backup costs Rs. 2000 a month. " * 200
     res = admin.put(f"/api/admin/documents/{doc['id']}", files={"file": ("Prices v2.txt", new_text.encode(), "text/plain")})
     assert res.status_code == 200
     assert res.json()["title"] == "Prices v2.txt" and res.json()["updated_at"] >= doc["updated_at"]
-    assert len(fake_tei.embedded) == 1 and "Rs. 5500" in fake_tei.embedded[0]  # one changed chunk only
+    assert len(fake_embeddings.embedded) == 1 and "Rs. 5500" in fake_embeddings.embedded[0]  # one changed chunk only
     with SessionLocal() as db:
         contents = [c.content for c in db.query(Chunk).filter_by(document_id=doc["id"])]
     assert not any("Rs. 5000" in c for c in contents)
 
 
-def test_embedding_error_keeps_old_chunks(admin, fake_tei):  # the agent never reads a half-updated document
+def test_embedding_error_keeps_old_chunks(admin, fake_embeddings):  # the agent never reads a half-updated document
     doc = upload(admin, "Prices.txt", FIBRE_DOC)
-    fake_tei.fail = True
+    fake_embeddings.fail = True
     res = admin.put(f"/api/admin/documents/{doc['id']}", files={"file": ("Prices.txt", b"Totally new text here for the price list", "text/plain")})
     assert res.status_code == 502
     assert admin.get("/api/admin/documents").json()[0]["chunk_count"] == doc["chunk_count"]

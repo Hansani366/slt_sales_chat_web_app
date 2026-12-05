@@ -30,15 +30,15 @@ The main rule is simple. Know what data we hold. Then put a control on every pla
 
 - All traffic uses HTTPS (NFR-009). The host Nginx with Certbot adds it.
 - Only the `nginx` container has a host port. It is on `127.0.0.1`.
-- The `db` and `embed` containers must never get a public port.
+- The `db` container must never get a public port.
 
 ### 2.4 Data sent to outside services (ISD-021 and ISD-025)
 
-The LLM API is the only outside service that sees customer data.
+The Gemini API is the only outside service that sees customer data or SLT documents.
 
 - Use an API account where the provider does not train on our data. Check the retention terms of the provider. Write them down for SLT.
 - The chat screen warns users not to enter customer ID numbers or bank details (ISD-008). Users are the real control here.
-- Embeddings run on our own TEI container. So documents do not leave the server to get embedded. Keep it this way.
+- Embeddings use the same Gemini API and the same paid project as the answers (ISD-025). No other AI service gets the documents. The vectors stay in our own pgvector database.
 - The app has no link to SLT billing or CRM systems (ISD-021). This keeps the risk small.
 
 ### 2.5 Logs and backups and copies (ISD-023 and ISD-026)
