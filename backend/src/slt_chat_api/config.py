@@ -77,15 +77,16 @@ MESSAGES_PER_MINUTE = env_int("MESSAGES_PER_MINUTE", 20)
 DAILY_COST_LIMIT_USD = env_float("DAILY_COST_LIMIT_USD", 5.0)  # 0 turns the app limit off
 
 # ---------- RAG ----------
-EMBEDDING_URL = env("EMBEDDING_URL", "http://localhost:8081")  # TEI with BAAI/bge-m3
-EMBEDDING_DIM = 1024  # bge-m3 gives 1024 numbers. The chunks table depends on it.
-EMBED_BATCH = env_int("EMBED_BATCH", 16)
+EMBEDDING_MODEL = env("EMBEDDING_MODEL", "gemini-embedding-001")  # Gemini API, the same key as the LLM
+EMBEDDING_DIM = 1024  # output_dimensionality of the model. The chunks table depends on it.
+EMBED_BATCH = env_int("EMBED_BATCH", 100)  # the Gemini API takes at most 100 texts in one call
+EMBEDDING_TIMEOUT_S = env_float("EMBEDDING_TIMEOUT_S", 60)
 CHUNK_MAX_TOKENS = env_int("CHUNK_MAX_TOKENS", 800)  # FR-030
 CHUNK_OVERLAP_TOKENS = env_int("CHUNK_OVERLAP_TOKENS", 100)
 TOP_K = env_int("TOP_K", 5)
 # Chunks further than this cosine distance do not count. When none is close
 # enough the agent says "I don't know" and does not call the LLM (FR-010).
-MAX_DISTANCE = env_float("MAX_DISTANCE", 0.45)
+MAX_DISTANCE = env_float("MAX_DISTANCE", 0.40)
 UPLOAD_MAX_MB = env_int("UPLOAD_MAX_MB", 20)
 
 # ---------- Website scraper (FR-038 to FR-046) ----------

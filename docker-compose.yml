@@ -1,9 +1,10 @@
-# SLT Sales Chat Web App: database, embedding server, API, web app and Nginx.
+# SLT Sales Chat Web App: database, API, web app and Nginx.
 # Start everything on a new server with one command (NFR-015):
 #   docker compose up -d --build
 # Only the nginx container has a port on the host, and only on 127.0.0.1.
 # The host Nginx with a Certbot certificate adds HTTPS in front of it
-# (docs/deployment_guide.md). The database and TEI ports are never open.
+# (docs/deployment_guide.md). The database port is never open.
+# Embeddings come from the Gemini API (EMBEDDING_MODEL). No embedding server runs here.
 name: slt-sales-chat
 
 services:
@@ -24,16 +25,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # Text Embeddings Inference with BAAI/bge-m3. Free and runs on our own server.
-  # The first start downloads the model (about 2.3 GB) into the models volume.
-  embed:
-    image: ghcr.io/huggingface/text-embeddings-inference:${TEI_VERSION:-cpu-1.8}
-    container_name: slt-chat-embed
-    command: --model-id BAAI/bge-m3 --max-client-batch-size 32
-    volumes:
-      - models:/data
-    restart: unless-stopped
-
   # FastAPI backend and the LangGraph agent. It creates the tables at start.
   api:
     build:
@@ -45,12 +36,9 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-slt_chat}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-slt_chat}
-      EMBEDDING_URL: http://embed:80
     depends_on:
       db:
         condition: service_healthy
-      embed:
-        condition: service_started
     restart: unless-stopped
     logging:
       driver: json-file
@@ -87,7 +75,6 @@ services:
 
 volumes:
   db-data:
-  models:
 
 networks:
   default:

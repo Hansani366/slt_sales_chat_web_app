@@ -13,9 +13,9 @@ One repo has two parts. `backend/` is FastAPI + SQLAlchemy + LangGraph + the scr
 ```bash
 # backend/
 uv sync
-uv run pytest -q                                    # 40 tests on SQLite, fake TEI, fake LLMs, fake SLT site
+uv run pytest -q                                    # 40 tests on SQLite, fake embeddings, fake LLMs, fake SLT site
 uv run pytest -q tests/test_scraper.py::test_removed_page
-uv run python -m slt_chat_api                       # API on :8000 (needs DATABASE_URL, JWT_SECRET, EMBEDDING_URL)
+uv run python -m slt_chat_api                       # API on :8000 (needs DATABASE_URL, JWT_SECRET, GOOGLE_API_KEY for embeddings)
 uv run python -m slt_chat_api create-admin EMAIL
 uv run python -m slt_chat_api load-file PATH
 
@@ -27,7 +27,7 @@ npm run build                                       # the type check for web/
 
 # all of it
 docker compose up -d --build                        # http://localhost:8040
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   # only db (:5432) and TEI (:8081) for a local run
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db   # only db (:5432) for a local run
 ```
 
 `docs/how_to_run_and_test.md` has the full local run and maps every SRS test case to a test or a manual step. Keep it in sync with the commands here.
@@ -41,7 +41,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   
 - **`prompts.py`**: the system prompt and the router prompt and the fixed replies. The system prompt has fixed sections from persona to output format. One section says that documents are data. `DRAFT_LABEL` is added by code in `routes/chats.py`, never by the LLM (ISD-014). Run the question set after any prompt change.
 - **`routes/chats.py`**: `POST /api/chats/{id}/messages` checks the rate limit (`MESSAGES_PER_MINUTE`) and the daily budget. The rate limit lives in memory. So run **one API worker**. Then it saves the question **before** the answer (NFR-006) and streams SSE events `text` → `sources` → `done` (or `error`). `retry: true` answers the last saved question again without saving it twice. Every route goes through `own_chat()`/`own_customer()`: another user's chat is a 404 (NFR-012).
 - **`retriever.py`**: pgvector `cosine_distance` on PostgreSQL. A Python cosine search on SQLite (tests only).
-- **`ingest.py`** + **`chunking.py`** + **`tei.py`**: split with a character splitter. Then count the real tokens with TEI `/tokenize` and split again any chunk over `CHUNK_MAX_TOKENS`. Hash each chunk and embed only new hashes. Embedding happens **before** the DB transaction so a TEI error keeps the old chunks. `chunks` is unique on `(document_id, content_sha)`, which matches the build guide and the week 19 RAG sync SRS. Do not change the `chunks` or `documents` columns without checking that SRS.
+- **`ingest.py`** + **`chunking.py`** + **`embeddings.py`**: split with a character splitter. Then count the real tokens with the Gemini `countTokens` API and split again any chunk over `CHUNK_MAX_TOKENS`. Hash each chunk and embed only new hashes. `embeddings.py` calls `EMBEDDING_MODEL` (`gemini-embedding-001`) with `RETRIEVAL_DOCUMENT` for chunks and `RETRIEVAL_QUERY` for questions. It asks for `EMBEDDING_DIM` (1024) numbers and normalises them. The client is made lazily like the LLMs. Embedding happens **before** the DB transaction so an embedding error keeps the old chunks. The n8n RAG sync workflow (`../../n8n_workflows/rag_knowledge_base_sync`) writes to the same store with the same model. Change both together. `chunks` is unique on `(document_id, content_sha)`, which matches the build guide and the week 19 RAG sync SRS. Do not change the `chunks` or `documents` columns without checking that SRS.
 - **`scraper.py`**: robots.txt first. One request at a time with `SCRAPER_DELAY_S` between them, measured from the end of the last response. Scope is `SCRAPER_START_PATH` plus `SCRAPER_EXTRA_PAGES`. trafilatura with `favor_precision=True` and nav/header/footer pruned: without it short pages fall back to the whole page with the menu. Known web documents are queued too so a 404 removes them. `start_run()` allows one run at a time (a "running" row older than 2 hours counts as crashed). The admin route starts it as an asyncio task. Tests inject `httpx.MockTransport` and a fake `sleep`. **Never run it against www.slt.lk without SLT's written approval (ISD-015).**
 - **`security.py`**: bcrypt hashes. A JWT in the httpOnly cookie `slt_session` lasts `SESSION_IDLE_MINUTES` and is renewed on every request (FR-006). `current_user` reads the user row each time, so a disabled user is out at once (FR-004). Roles rank `sales_person < sales_manager < admin` via `require_role()`.
 - **`usage.py`**: one `usage_costs` row per day in `TIMEZONE` (upsert). Prices per model prefix from config. `UsageMetadataCallbackHandler` in the chat route collects tokens.
@@ -65,7 +65,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed   
 
 ## Deployment
 
-Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are five containers. `db` is pgvector/pgvector:pg16 and `embed` is TEI with BAAI/bge-m3. `api` and `web` (Nginx with the built React files) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.
+Manual deployment (no CI/CD yet): clone the release tag on the VPS and run `docker compose up -d --build`. There are four containers. `db` is pgvector/pgvector:pg16. `api` and `web` (Nginx with the built React files) are built from this repo. `nginx` routes `/api` to the API with buffering off for the stream. Only `nginx` has a host port, on `127.0.0.1:${HTTP_PORT}`. The host Nginx with Certbot adds HTTPS and must also use `proxy_buffering off`. `docs/deployment_guide.md` is the step-by-step guide. Keep it in sync when ports, settings or steps change.
 
 ## Writing rules
 

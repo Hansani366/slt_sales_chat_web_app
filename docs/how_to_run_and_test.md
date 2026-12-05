@@ -12,7 +12,6 @@
 ```bash
 cp sample.env .env        # then fill in the values
 docker compose up -d --build
-docker compose logs -f embed   # the first start downloads bge-m3 (about 2.3 GB). Wait for "Ready".
 docker compose exec api python -m slt_chat_api create-admin admin@example.lk
 ```
 
@@ -20,17 +19,16 @@ Open http://localhost:8040. For a local run over `http://` set `COOKIE_SECURE=fa
 
 ## 3. Run the API and the web app on your machine
 
-Start only the database and TEI in Docker. `docker-compose.dev.yml` opens their ports on 127.0.0.1.
+Start only the database in Docker. `docker-compose.dev.yml` opens its port on 127.0.0.1. The embeddings come from the Gemini API. So `GOOGLE_API_KEY` must be set.
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db embed
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 ```
 
 In `.env` set these values for the local run:
 
 ```dotenv
 DATABASE_URL=postgresql+psycopg://slt_chat:<POSTGRES_PASSWORD>@localhost:5432/slt_chat
-EMBEDDING_URL=http://localhost:8081
 COOKIE_SECURE=false
 APP_URL=http://localhost:3000
 EMAIL_PROVIDER=console
@@ -77,7 +75,7 @@ npm run build                                      # also checks the TypeScript 
 The backend tests need no network and cost nothing:
 
 - SQLite takes the place of PostgreSQL. `retriever.py` then searches in Python instead of pgvector.
-- A fake TEI server gives bag-of-words vectors and counts about 4 characters per token.
+- A fake embedding API gives bag-of-words vectors and counts about 4 characters per token.
 - Fake LLMs reply with fixed text and stream it word by word.
 - A fake SLT website runs on `httpx.MockTransport`. No request goes to www.slt.lk.
 
@@ -175,6 +173,5 @@ Also upload a test PDF with the same line and ask about it.
 | API log with response times | `docker compose logs api` |
 | Scraper log with request times | `docker compose logs api | grep scraper` |
 | Nginx log | `docker compose logs nginx` |
-| TEI log | `docker compose logs embed` |
 | Daily cost | The Reports page or `SELECT * FROM usage_costs;` |
 | Scraper report | The Knowledge base page or `SELECT report FROM scrape_runs ORDER BY id DESC LIMIT 1;` |

@@ -6,7 +6,7 @@
 | Node        | What it does                                         | Model          |
 | ----------- | ---------------------------------------------------- | -------------- |
 | route       | Sorts the message                                    | ROUTER_MODEL   |
-| retrieve    | Finds the closest chunks with bge-m3 and pgvector    | none (TEI)     |
+| retrieve    | Finds the closest chunks with pgvector               | EMBEDDING_MODEL|
 | answer      | Writes the answer from the chunks only               | ANSWER_MODEL   |
 | fixed_reply | Greeting and off-topic replies                       | none           |
 

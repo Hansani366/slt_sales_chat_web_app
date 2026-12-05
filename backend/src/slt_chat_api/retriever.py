@@ -9,7 +9,7 @@ import math
 
 from sqlalchemy import select
 
-from . import config, tei
+from . import config, embeddings
 from .db import SessionLocal, in_thread, is_postgres
 from .models import Chunk, Document
 
@@ -53,6 +53,6 @@ def _search_python(vector: list[float], k: int) -> list[dict]:
 
 
 async def search(query: str, k: int | None = None) -> list[dict]:
-    [vector] = await tei.embed([query])
+    [vector] = await embeddings.embed([query], task="query")
     search_fn = _search_postgres if is_postgres() else _search_python
     return await in_thread(search_fn, vector, k or config.TOP_K)

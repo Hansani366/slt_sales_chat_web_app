@@ -1,4 +1,4 @@
-"""Test setup. The tests use SQLite and a fake TEI server and fake LLMs.
+"""Test setup. The tests use SQLite and a fake embedding API and fake LLMs.
 
 So they cost nothing and need no network. The real pgvector search and the
 real LLM are checked by QA on the test server (see docs/how_to_run_and_test.md).
@@ -30,7 +30,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
 from pydantic import Field
 
-from slt_chat_api import agent, config, tei
+from slt_chat_api import agent, config, embeddings
 from slt_chat_api.db import Base, SessionLocal, engine
 from slt_chat_api.main import app
 from slt_chat_api.models import User
@@ -39,7 +39,7 @@ from slt_chat_api.security import hash_password, limiter
 PASSWORD = "correct-horse-battery"
 
 
-# ---------- Fake TEI ----------
+# ---------- Fake embedding API ----------
 def fake_vector(text: str) -> list[float]:
     """Bag of words hashed into 1024 numbers. Texts that share words are close."""
     vec = [0.0] * config.EMBEDDING_DIM
@@ -49,14 +49,14 @@ def fake_vector(text: str) -> list[float]:
     return [v / norm for v in vec]
 
 
-class FakeTEI:
+class FakeEmbeddings:
     def __init__(self) -> None:
         self.embedded: list[str] = []
         self.fail = False
 
-    async def embed(self, texts: list[str]) -> list[list[float]]:
+    async def embed(self, texts: list[str], task: str = "document") -> list[list[float]]:
         if self.fail:
-            raise tei.EmbeddingError("TEI embed failed: ConnectError")
+            raise embeddings.EmbeddingError("Gemini embed failed: ConnectError")
         self.embedded += texts
         return [fake_vector(t) for t in texts]
 
@@ -113,11 +113,11 @@ def fresh_db(monkeypatch):
 
 
 @pytest.fixture
-def fake_tei(monkeypatch) -> FakeTEI:
-    fake = FakeTEI()
-    monkeypatch.setattr(tei, "embed", fake.embed)
-    monkeypatch.setattr(tei, "count_tokens", fake.count_tokens)
-    monkeypatch.setattr(config, "MAX_DISTANCE", 0.9)  # the fake vectors are less close than bge-m3 vectors
+def fake_embeddings(monkeypatch) -> FakeEmbeddings:
+    fake = FakeEmbeddings()
+    monkeypatch.setattr(embeddings, "embed", fake.embed)
+    monkeypatch.setattr(embeddings, "count_tokens", fake.count_tokens)
+    monkeypatch.setattr(config, "MAX_DISTANCE", 0.9)  # the fake vectors are less close than real Gemini vectors
     return fake
 
 
@@ -144,13 +144,13 @@ def login(email: str, role: str = "sales_person") -> TestClient:
 
 
 @pytest.fixture
-def sales(fake_tei, models) -> TestClient:
+def sales(fake_embeddings, models) -> TestClient:
     with login("sales@example.lk") as client:
         yield client
 
 
 @pytest.fixture
-def admin(fake_tei, models) -> TestClient:
+def admin(fake_embeddings, models) -> TestClient:
     with login("admin@example.lk", "admin") as client:
         yield client
 

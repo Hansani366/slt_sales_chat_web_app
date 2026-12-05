@@ -27,13 +27,12 @@ Cybergate Services built it in weeks 11-14 of the internship (10-08-2026 to 06-0
 
 ```text
 Browser ──HTTPS──> host Nginx ──> nginx container ──/api──> API (FastAPI + LangGraph) ──> PostgreSQL + pgvector
-                                         └──────── / ─────> web (React)                  └──> TEI (bge-m3)
-                                                                                          └──> Google Gemini API
+                                         └──────── / ─────> web (React)                  └──> Google Gemini API (LLM and embeddings)
 ```
 
 1. The sales person sends a question.
 2. The **route** node sorts it with a small model. A greeting or an off-topic question gets a fixed reply and costs no answer tokens.
-3. The **retrieve** node turns the question into a vector with `bge-m3` on our own TEI server. pgvector finds the closest product chunks.
+3. The **retrieve** node turns the question into a vector with the Gemini embedding model (`gemini-embedding-001`). pgvector finds the closest product chunks.
 4. If no chunk is close enough the agent says "I don't know". It does not call the LLM.
 5. The **answer** node sends the chunks and the last few messages to the Gemini model. It answers only from the chunks.
 6. The answer streams to the browser. The app shows the sources under it.
@@ -43,7 +42,7 @@ The knowledge base has two sources:
 - A **web scraper** reads the SLT business pages (https://www.slt.lk/en/business). It follows robots.txt and waits 2 seconds between requests. It keeps only the main text of each page.
 - The **admin uploads** the price lists that SLT sends. The business pages show no prices.
 
-Every document is split into chunks of at most 800 tokens. The TEI tokenizer counts them. Only new or changed chunks are embedded again.
+Every document is split into chunks of at most 800 tokens. The Gemini `countTokens` API counts them. Only new or changed chunks are embedded again.
 
 ## Folders
 
