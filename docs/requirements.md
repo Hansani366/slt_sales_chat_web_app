@@ -155,7 +155,7 @@ The app has no special hardware. Users need a laptop or a smartphone with a mode
 
 | Interface | Use |
 | --- | --- |
-| LLM API (OpenAI is proposed) | Writes answers |
+| LLM API (Google Gemini is proposed) | Sorts each question and writes answers |
 | TEI server with `BAAI/bge-m3` | Turns document chunks and questions into vectors. It runs on the Cybergate VPS. |
 | PostgreSQL with pgvector | Stores app data and document vectors |
 | Email service | Sends password reset emails |
@@ -389,7 +389,7 @@ The team will confirm the final stack in the system design stage. This is the fi
 | Vector search | pgvector inside PostgreSQL | Finds the right product text for each question |
 | Embeddings | `BAAI/bge-m3` on Text Embeddings Inference (TEI) | Free and open source. Runs on our own server. It also supports Sinhala for a later release. |
 | Web scraper | Python with httpx and BeautifulSoup and trafilatura | The SLT pages are plain HTML. So no browser is needed. |
-| LLM | OpenAI API | Writes clear English answers and streams them word by word (FR-013 and FR-017). Cybergate already has an OpenAI account with its own fine-tuned models. The final provider needs Cybergate approval (Appendix F). |
+| LLM | Google Gemini API (Gemini Flash-Lite) | Writes clear English answers and streams them word by word (FR-013 and FR-017). It has a low token price and a fast first word. Use a paid project so Google does not use the prompts for training. The final provider needs Cybergate approval (Appendix F). |
 | Hosting | Docker containers on a cloud VPS with Nginx | Simple to deploy and restart |
 | Deployment | Manual deployment with Docker Compose | Simple for the first release. The team adds a CI/CD pipeline later. |
 

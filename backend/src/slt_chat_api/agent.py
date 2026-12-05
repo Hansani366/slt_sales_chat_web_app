@@ -132,12 +132,20 @@ def build_graph(router_llm: BaseChatModel, answer_llm: BaseChatModel):
 _graph = None
 
 
-def make_openai_models() -> tuple[BaseChatModel, BaseChatModel]:
-    from langchain_openai import ChatOpenAI
+def make_gemini_models() -> tuple[BaseChatModel, BaseChatModel]:
+    from langchain_google_genai import ChatGoogleGenerativeAI
 
-    common = {"timeout": config.LLM_TIMEOUT_S, "max_retries": 1, "stream_usage": True, "api_key": config.OPENAI_API_KEY}
-    router_llm = ChatOpenAI(model=config.ROUTER_MODEL, temperature=0, max_tokens=5, **common)
-    answer_llm = ChatOpenAI(model=config.ANSWER_MODEL, temperature=0.2, max_tokens=config.MAX_OUTPUT_TOKENS, **common)
+    common = {
+        "timeout": config.LLM_TIMEOUT_S,
+        "max_retries": 1,
+        "google_api_key": config.GOOGLE_API_KEY or None,
+        # least thinking: fast first words and lower cost. Gemini 3 models refuse thinking_budget=0.
+        "thinking_level": "minimal",
+    }
+    router_llm = ChatGoogleGenerativeAI(model=config.ROUTER_MODEL, temperature=0, max_output_tokens=20, **common)
+    answer_llm = ChatGoogleGenerativeAI(
+        model=config.ANSWER_MODEL, temperature=0.2, max_output_tokens=config.MAX_OUTPUT_TOKENS, **common
+    )
     return router_llm, answer_llm
 
 
@@ -145,7 +153,7 @@ def get_graph():
     """Build the graph once. The models are made on first use so the API starts without a key."""
     global _graph
     if _graph is None:
-        _graph = build_graph(*make_openai_models())
+        _graph = build_graph(*make_gemini_models())
     return _graph
 
 

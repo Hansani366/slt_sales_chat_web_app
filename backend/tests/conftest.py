@@ -20,7 +20,7 @@ os.environ.update(
     EMAIL_PROVIDER="console",
     SCRAPER_DELAY_S="0",
     DAILY_COST_LIMIT_USD="0",
-    OPENAI_API_KEY="test",
+    GOOGLE_API_KEY="test",
 )
 
 import pytest

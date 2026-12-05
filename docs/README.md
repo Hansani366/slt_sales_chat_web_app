@@ -25,8 +25,8 @@ The SRS and the ISD refer to these Cybergate guides. They are copied into `refer
 
 ## Differences between the SRS and the code
 
-- The SRS proposes OpenAI for the LLM. The code uses two OpenAI models. A small model sorts each message and a larger one writes the answer. Both names are settings.
+- The code uses two Gemini model settings. `ROUTER_MODEL` sorts each message and `ANSWER_MODEL` writes the answer. Both are `gemini-3.5-flash-lite` by default. A larger Gemini model for the answer costs more for each answer.
 - The ISD lists some rules as "Gap" (not in the SRS yet). The code already covers ISD-004 (document text is data) and ISD-012 (message limit) and ISD-013 (approved link domains) and ISD-014 (drafts are marked). Add them to the SRS in its next version.
-- The app also has a daily cost limit (`DAILY_COST_LIMIT_USD`). It is a second guard next to the spend limit in the OpenAI dashboard (ISD-011).
+- The app also has a daily cost limit (`DAILY_COST_LIMIT_USD`). It is a second guard next to the spend limit in Google AI Studio (ISD-011).
 - Chat export as PDF (FR-027) is not built. The ISD puts it in the "Skip" group of this release.
 - The RAG Knowledge Base Sync workflow (week 19) later adds Google Drive fields to the `documents` table. This repo is the week 11-14 release without them.

@@ -5,7 +5,7 @@
 - Docker Desktop (or Docker Engine with the Compose plugin)
 - Python 3.12 and [uv](https://docs.astral.sh/uv/)
 - Node.js 24
-- An OpenAI API key for real answers. The automated tests do not need one.
+- A Gemini API key (`GOOGLE_API_KEY`) from Google AI Studio for real answers. The automated tests do not need one.
 
 ## 2. Run everything in Docker
 
