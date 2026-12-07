@@ -101,6 +101,18 @@ def test_other_users_chat_is_refused(sales):  # TC-034 and NFR-012
     assert sales.delete(f"/api/chats/{chat_id}").status_code == 404
 
 
+def test_owner_check_has_no_role_bypass(sales, admin):  # NFR-012 and the week 12 review finding
+    """Only the owner sees a chat or a customer. The admin role does not open them either."""
+    chat_id = new_chat(sales)
+    customer = sales.post("/api/customers", json={"name": "Owner Test (Pvt) Ltd"}).json()
+    assert admin.get(f"/api/chats/{chat_id}").status_code == 404
+    assert chat_id not in [c["id"] for c in admin.get("/api/chats").json()]
+    assert admin.post("/api/chats", json={"customer_id": customer["id"]}).status_code == 404
+    assert admin.patch(f"/api/customers/{customer['id']}", json={"notes": "x"}).status_code == 404
+    assert admin.delete(f"/api/customers/{customer['id']}").status_code == 404
+    assert sales.get(f"/api/customers/{customer['id']}").json()["notes"] == ""
+
+
 def test_rate_limit(sales, models, monkeypatch):  # ISD-012
     monkeypatch.setattr(config, "MESSAGES_PER_MINUTE", 3)
     models.route = "greeting"
