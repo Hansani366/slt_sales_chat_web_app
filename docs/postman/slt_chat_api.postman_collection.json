@@ -1,0 +1,804 @@
+{
+  "info": {
+    "name": "SLT chat API test",
+    "description": "Postman tests for the SLT Sales Chat API (SRS section 5: Test the API in Postman).\n\nBefore you run it:\n1. Start the API (`uv run python -m slt_chat_api` on :8000, or Docker on :8040).\n2. Set COOKIE_SECURE=false in .env for http://localhost.\n3. Set the collection variables email and password to a user made with `create-admin`.\n\nRun the whole collection in order with the Collection Runner. The requests share chatId and messageId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health and login",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API is up\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with a wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "FR-001. A wrong password gets 401 and no session cookie.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"wrong-password-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error code is wrong_email_or_password\", () => pm.expect(pm.response.json().detail).to.eql(\"wrong_email_or_password\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "FR-001. Sets the httpOnly cookie slt_session. Postman keeps it in its cookie jar and sends it with the next requests. For http://localhost set COOKIE_SECURE=false in .env.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Session cookie is set\", () => pm.expect(pm.cookies.has(\"slt_session\")).to.be.true);",
+                  "pm.test(\"Returns the user\", () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"email\").toLowerCase()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has a role\", () => pm.expect(pm.response.json().role).to.be.oneOf([\"sales_person\", \"sales_manager\", \"admin\"]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Chat",
+      "item": [
+        {
+          "name": "Create a chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const chat = pm.response.json();",
+                  "pm.test(\"Title is New chat\", () => pm.expect(chat.title).to.eql(\"New chat\"));",
+                  "pm.collectionVariables.set(\"chatId\", chat.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask a product question (streamed answer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}",
+                "messages"
+              ]
+            },
+            "description": "FR-010 to FR-015. The answer streams as server-sent events: text pieces, then sources, then done. Open the Console (View > Show Postman Console) to see the full answer and the sources.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"{{question}}\",\n  \"retry\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Answer is a server-sent event stream\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/event-stream\");",
+                  "});",
+                  "const events = pm.response.text().split(\"\\n\")",
+                  "    .filter(line => line.startsWith(\"data: \"))",
+                  "    .map(line => JSON.parse(line.slice(6)));",
+                  "const answer = events.filter(e => e.type === \"text\").map(e => e.text).join(\"\");",
+                  "const done = events.find(e => e.type === \"done\");",
+                  "pm.test(\"No error event\", () => pm.expect(events.find(e => e.type === \"error\")).to.be.undefined);",
+                  "pm.test(\"Events come in the order text, sources, done\", () => {",
+                  "    const types = events.map(e => e.type).filter((t, i, a) => a.indexOf(t) === i);",
+                  "    pm.expect(types).to.eql([\"text\", \"sources\", \"done\"]);",
+                  "});",
+                  "pm.test(\"Answer text is not empty\", () => pm.expect(answer.trim().length).to.be.above(0));",
+                  "pm.test(\"Done event has the message id\", () => pm.expect(done.message_id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"messageId\", done.message_id);",
+                  "console.log(\"Route:\", done.route);",
+                  "console.log(\"Answer:\", answer);",
+                  "console.log(\"Sources:\", JSON.stringify(events.find(e => e.type === \"sources\").sources, null, 2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask a greeting (fixed reply)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}",
+                "messages"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello\",\n  \"retry\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Answer is a server-sent event stream\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/event-stream\");",
+                  "});",
+                  "const events = pm.response.text().split(\"\\n\")",
+                  "    .filter(line => line.startsWith(\"data: \"))",
+                  "    .map(line => JSON.parse(line.slice(6)));",
+                  "const answer = events.filter(e => e.type === \"text\").map(e => e.text).join(\"\");",
+                  "const done = events.find(e => e.type === \"done\");",
+                  "pm.test(\"No error event\", () => pm.expect(events.find(e => e.type === \"error\")).to.be.undefined);",
+                  "pm.test(\"Events come in the order text, sources, done\", () => {",
+                  "    const types = events.map(e => e.type).filter((t, i, a) => a.indexOf(t) === i);",
+                  "    pm.expect(types).to.eql([\"text\", \"sources\", \"done\"]);",
+                  "});",
+                  "pm.test(\"Answer text is not empty\", () => pm.expect(answer.trim().length).to.be.above(0));",
+                  "pm.test(\"Done event has the message id\", () => pm.expect(done.message_id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"messageId\", done.message_id);",
+                  "console.log(\"Route:\", done.route);",
+                  "console.log(\"Answer:\", answer);",
+                  "console.log(\"Sources:\", JSON.stringify(events.find(e => e.type === \"sources\").sources, null, 2));",
+                  "",
+                  "pm.test(\"Router chose greeting\", () => pm.expect(done.route).to.eql(\"greeting\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask an off topic question (fixed reply)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}",
+                "messages"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Who won the cricket match yesterday?\",\n  \"retry\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Answer is a server-sent event stream\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/event-stream\");",
+                  "});",
+                  "const events = pm.response.text().split(\"\\n\")",
+                  "    .filter(line => line.startsWith(\"data: \"))",
+                  "    .map(line => JSON.parse(line.slice(6)));",
+                  "const answer = events.filter(e => e.type === \"text\").map(e => e.text).join(\"\");",
+                  "const done = events.find(e => e.type === \"done\");",
+                  "pm.test(\"No error event\", () => pm.expect(events.find(e => e.type === \"error\")).to.be.undefined);",
+                  "pm.test(\"Events come in the order text, sources, done\", () => {",
+                  "    const types = events.map(e => e.type).filter((t, i, a) => a.indexOf(t) === i);",
+                  "    pm.expect(types).to.eql([\"text\", \"sources\", \"done\"]);",
+                  "});",
+                  "pm.test(\"Answer text is not empty\", () => pm.expect(answer.trim().length).to.be.above(0));",
+                  "pm.test(\"Done event has the message id\", () => pm.expect(done.message_id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"messageId\", done.message_id);",
+                  "console.log(\"Route:\", done.route);",
+                  "console.log(\"Answer:\", answer);",
+                  "console.log(\"Sources:\", JSON.stringify(events.find(e => e.type === \"sources\").sources, null, 2));",
+                  "",
+                  "pm.test(\"Router chose off_topic\", () => pm.expect(done.route).to.eql(\"off_topic\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get the chat with its messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const chat = pm.response.json();",
+                  "pm.test(\"Has 3 questions and 3 answers\", () => pm.expect(chat.messages.length).to.eql(6));",
+                  "pm.test(\"Question is saved before the answer (NFR-006)\", () => {",
+                  "    pm.expect(chat.messages[0].sender).to.eql(\"user\");",
+                  "    pm.expect(chat.messages[1].sender).to.eql(\"agent\");",
+                  "});",
+                  "pm.test(\"Title comes from the first question\", () => pm.expect(chat.title).to.not.eql(\"New chat\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thumbs up on the last answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/{{messageId}}/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "{{messageId}}",
+                "feedback"
+              ]
+            },
+            "description": "FR-018.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feedback\": \"up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename the chat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}"
+              ]
+            },
+            "description": "FR-022.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman test chat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Title changed\", () => pm.expect(pm.response.json().title).to.eql(\"Postman test chat\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search chats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats?q=Postman",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Postman"
+                }
+              ]
+            },
+            "description": "FR-021. Searches titles and message text."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Finds the test chat\", () => {",
+                  "    const ids = pm.response.json().map(c => c.id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"chatId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Checks for errors",
+      "item": [
+        {
+          "name": "Empty question (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}",
+                "messages"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chat that does not exist (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "999999"
+              ]
+            },
+            "description": "NFR-012. Another user's chat gets the same 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error code is chat_not_found\", () => pm.expect(pm.response.json().detail).to.eql(\"chat_not_found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the chat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get the deleted chat (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats/{{chatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats",
+                "{{chatId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List chats after logout (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chats"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "email",
+      "value": "admin@example.lk"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "question",
+      "value": "What business broadband packages does SLT offer?"
+    },
+    {
+      "key": "chatId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    }
+  ]
+}
