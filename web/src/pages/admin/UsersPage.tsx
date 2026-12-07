@@ -98,7 +98,7 @@ export default function UsersPage() {
         {users === null ? (
           <p className="text-sm text-muted">Loading...</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-muted">
                 <tr>
