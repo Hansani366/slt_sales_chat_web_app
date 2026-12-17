@@ -62,7 +62,7 @@ services:
 
   # Sends /api to the API and everything else to the web app. Streaming needs proxy_buffering off.
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.31-alpine
     container_name: slt-chat-nginx
     ports:
       - "127.0.0.1:${HTTP_PORT:-8040}:80"
